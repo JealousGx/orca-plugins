@@ -55,5 +55,25 @@
   "cover": {
     "path": "docs/cover.png",
     "alt": "Company HQ dashboard: executive team, plan usage, activity and mandates"
-  }
+  },
+  "screenshots": [
+    {
+      "path": "docs/screenshots/overview.png",
+      "alt": "Company HQ overview with the executive team, plan usage, activity and mandates",
+      "caption": "Overview: your team, what needs you, plan usage and live activity",
+      "theme": "dark"
+    },
+    {
+      "path": "docs/screenshots/people.png",
+      "alt": "People tab grouped by department, showing each bot and its model",
+      "caption": "People: every role by department, with its bot, model and call cap",
+      "theme": "dark"
+    },
+    {
+      "path": "docs/screenshots/authority.png",
+      "alt": "Authority tab with the chain of command and signed mandates",
+      "caption": "Authority: chain of command and the signed mandates you have granted",
+      "theme": "dark"
+    }
+  ]
 }
