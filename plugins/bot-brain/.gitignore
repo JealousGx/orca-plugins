@@ -2,3 +2,16 @@
 config/*.local.json
 .env
 node_modules/
+
+# macOS
+.DS_Store
+
+# Local runtime and private data
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Local secrets
+.env.*
+!.env.example
