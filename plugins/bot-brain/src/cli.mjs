@@ -9,6 +9,7 @@ import {readHandoff,saveHandoff} from './handoffs.mjs';
 import {memoryCommand} from './memory.mjs';
 import {workCommand} from './work.mjs';
 import {projectsCommand} from './projects.mjs';
+import {decideCommand} from './decisions.mjs';
 import {portCommand} from './ports.mjs';
 import {readCapacity,windowHeadroom} from './capacity.mjs';
 import {providersOf,usageProvidersOf} from './providers.mjs';
@@ -55,6 +56,7 @@ async function main() {
  if(command==='memory') return memoryCommand(args);
  if(command==='work') return workCommand(args);
  if(command==='projects') return projectsCommand(args);
+ if(command==='decide') return decideCommand(args);
  if(command==='port') return portCommand(args);
  const config=read(configPath);
  validateCorpAdmission(config.corpAdmission);
@@ -219,7 +221,7 @@ async function main() {
  else if(command==='settle') {if(!flags.includes('--confirmed'))throw Error('Confirm actual usage and dispatch outcome first');const x=read(inputPath);result=store.settle(x.id,x.actualMicros,x.outcome);}
  else if(command==='reconcile') {if(!flags.includes('--confirmed'))throw Error('Confirm dispatch outcome first');result=await reconcileLaunch({store,registry:config.registry,id:inputPath});}
  else if(command==='rollover'){if(inputPath!=='--confirmed'||flags.length)throw Error('Confirm all reservations and provider reset before rollover');result=store.rollover();}
- else throw Error('Commands: discover, pick, routing, failover, attach, release, handoff-save, handoff-read, report-save, report-read, memory, work, projects, port,benchmark, route, launch, collect, verify, status, doctor, message, context, compress, settle, reconcile, rollover, exhausted, unlock');
+ else throw Error('Commands: decide, discover, pick, routing, failover, attach, release, handoff-save, handoff-read, report-save, report-read, memory, work, projects, port,benchmark, route, launch, collect, verify, status, doctor, message, context, compress, settle, reconcile, rollover, exhausted, unlock');
  return result;
 }
 try {console.log(JSON.stringify(await main(),null,2));}

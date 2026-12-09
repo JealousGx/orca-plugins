@@ -2,6 +2,7 @@
 config/*.local.json
 config/*.local.json.bak-routing
 config/*.local.json.tmp-*
+config/souls/
 .env
 node_modules/
 

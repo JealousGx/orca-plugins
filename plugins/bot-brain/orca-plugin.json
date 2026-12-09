@@ -5,14 +5,21 @@
   "publisher": "spacefoon",
   "name": "Bot Brain",
   "version": "0.2.0",
-  "description": "Inspect model and effort routing, budget ledger, and cognitive activity per employee.",
+  "description": "Company HQ, a command center for a company of bots, plus model and effort routing, budget ledger, and cognitive activity per employee.",
   "engines": {
-    "orca": ">=1.4.246"
+    "orca": ">=1.4.291"
   },
   "pluginApi": 1,
   "main": "plugin/worker.mjs",
   "contributes": {
     "panels": [
+      {
+        "id": "hq",
+        "title": "Company HQ",
+        "icon": "gauge",
+        "entry": "hq/index.html",
+        "whenHidden": "keep"
+      },
       {
         "id": "brain",
         "title": "Bot Brain",
@@ -27,6 +34,17 @@
         "description": "Absolute path to operator-owned runtime.local.json. Use an absolute statePath inside the configuration.",
         "type": "string",
         "default": ""
+      }
+    ],
+    "customEditors": [
+      {
+        "id": "hq-full",
+        "title": "Company HQ",
+        "extensions": [
+          ".companyhq"
+        ],
+        "entry": "hq/index.html",
+        "priority": "default"
       }
     ]
   },

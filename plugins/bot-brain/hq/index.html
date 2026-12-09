@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Company HQ</title>
+<link rel="stylesheet" href="hq.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true">◆</span> <span id="company">Company</span> <b>HQ</b></div>
+  <div class="cell">Executive command center</div>
+  <div class="cell" id="health">Connecting…</div>
+  <div class="spacer"></div>
+  <div class="cell mono" id="clock"></div>
+  <button id="refresh" class="ghost">Refresh</button>
+</header>
+<nav class="tabs" aria-label="Views">
+  <a href="#overview">Overview</a><a href="#people">People</a><a href="#departments">Departments</a><a href="#projects">Projects</a><a href="#authority">Authority</a>
+</nav>
+<main id="view" aria-live="polite"><p class="empty">Loading the company…</p></main>
+<footer class="foot"><span id="asof"></span><span>Signing stays in your terminal.</span></footer>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>

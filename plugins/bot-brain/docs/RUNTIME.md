@@ -406,3 +406,20 @@ When Orca reports an escalation with `failureKind: "usageLimitReached"`, `resets
 
 Optional `corpAdmission.stateDir` requires a one-use keyed Corp launch intent. Direct pick (including preview flags), failover and benchmark are denied in that mode. Dry route and reconciliation remain available. See [managed admission](CORP_ADMISSION.md) for configuration, migration and trust boundaries.
 
+## Company HQ
+
+The plugin's **Company HQ** panel is the company command center: executives and their bots, decisions waiting on the owner, activity, plan usage, projects, mandates and orders. It runs inside Orca only; there is no server to start. For a full-width view, open any file whose name ends in `.companyhq` (for example `HQ.companyhq`); Orca shows it in HQ's editor.
+
+HQ reads the Corp config (`~/.config/orca-corp/corp.json`), its personnel register, order records and signed mandates (each signature is checked with Corp's own code and the owner's public key), Bot Brain's ledger and config, Orca's bot folders (`~/.orca/bots`), the company project list and live plan usage. Set `company.name` in the Brain config to brand it (`"Acme"` shows **Acme HQ**). `company` can also override any of those paths (`corpConfig`, `corpDir`, `mandatesDir`, `botsDir`, `dataDir`) and lists each executive's planned bot, agent and model under `seats`, so HQ can flag a missing bot or a model that differs. A source that cannot be read is listed in HQ, not fatal.
+
+Owner actions in HQ: tell the CEO about new work, message any executive's bot, and answer decisions. Messages go through `orca orchestration send`. HQ never signs anything.
+
+### Decisions (`decide`)
+
+```sh
+node src/cli.mjs decide ask "Charge monthly or yearly?" --option Monthly --option Yearly   # from a bot's Home Chat
+node src/cli.mjs decide list [--open]
+node src/cli.mjs decide answer 3 "Yearly"                                                   # owner: from a terminal or HQ
+```
+
+Decisions live in `~/.orca/bot-brain/company.db`. Each is answered once, by the owner; a bot chat cannot answer. When answered in HQ, the asking bot gets a message with the answer.
