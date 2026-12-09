@@ -1,14 +1,21 @@
-# Orca Bot Brain
+# Bot Brain
 
-An Orca plugin and CLI that shows how model and effort routing, the budget ledger and per-employee activity are working. It adds a "Bot Brain" panel to Orca. The CLI routes tasks as a dry run by default. Live dispatch, recorded picks, collection, independent verification, provider quota checks and operator-entered prepaid credit tracking are implemented; see the runtime guide.
+An Orca plugin and CLI for running bots as a team: it picks the model and effort for each job, keeps a budget ledger, and shows per-employee activity. It adds two panels to Orca's sidebar: **Bot Brain** (routing and ledger) and **Company HQ** (a command center for a company of bots).
+
+> **Credits.** Bot Brain was created by [SpaceFoon](https://github.com/SpaceFoon) and released under the MIT License. This copy is maintained by [JealousGx](https://github.com/JealousGx) and adds provider discovery, routing to any Orca provider, Company HQ and the decisions inbox. See [LICENSE](LICENSE) and [what changed](#changes-in-this-copy).
 
 ## Install
 
+Add this repository's catalog to Orca once, then install the plugin:
+
 ```sh
-orca plugin install SpaceFoon/orca-bot-brain
+orca plugin catalog add JealousGx/orca-plugins
+orca plugin install jealousgx.bot-brain
 ```
 
 The plugin runs its own code on your machine with your user account's access. Orca will ask you to approve it first, and prints a fingerprint to pass with `--approve`. Read the code before you approve.
+
+To work on it from a clone instead: `orca plugin dev load plugins/bot-brain` (Orca asks for approval the same way).
 
 ## Set up
 
@@ -17,6 +24,7 @@ The plugin runs its own code on your machine with your user account's access. Or
 3. Set an absolute ledger `statePath`, then fill the placeholder model IDs from your Orca install: `node src/cli.mjs discover config/runtime.local.json` shows the changes and `--write` saves them ([discovery](docs/RUNTIME.md#discovery-discover)).
 4. In Bot Brain plugin settings, enter the absolute path to that file as `configPath`.
 5. Open Bot Brain in the sidebar and refresh.
+6. To run bots as a company (executives, roles, decisions, Company HQ), follow the [company guide](docs/COMPANY.md).
 
 Dry run from the CLI: `node src/cli.mjs route config/runtime.local.json config/task.example.json`. Live dispatch needs an explicit `--live`. See the [runtime guide](docs/RUNTIME.md) and [panel setup](docs/INSTALL.md).
 
@@ -110,8 +118,17 @@ This is a working early-stage plugin and CLI, not a production security boundary
 
 ## Local CI
 
-Tests run on your machine before every push through `.githooks/pre-push`. A failing test blocks the push. Enable it once per clone:
+Tests run on your machine before every push through the repository's `.githooks/pre-push`, which tests every plugin. A failing test blocks the push. Enable it once per clone, from the repository root:
 
 ```sh
 git config core.hooksPath .githooks
 ```
+
+## Changes in this copy
+
+Since SpaceFoon's original release:
+
+- **Any provider.** Routing, capacity, reserves and the ledger use every provider in the registry, not a fixed three, so a provider added to Orca works once it has registry rows.
+- **Discovery.** `discover` reads Orca's agent and model catalog, fills host model IDs, and adds switched-off rows for new providers. `routing … peer` lets a new model share a known model's work.
+- **Company HQ.** A command-center panel (and full-width editor) over Corp, Bot Brain and Orca: executives, what needs the owner, activity, plan usage, projects, mandates and orders.
+- **Decisions inbox.** `decide` keeps the questions bots have for the owner; the owner answers in HQ.
