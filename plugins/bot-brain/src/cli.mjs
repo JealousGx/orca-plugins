@@ -12,6 +12,7 @@ import {projectsCommand} from './projects.mjs';
 import {portCommand} from './ports.mjs';
 import {readCapacity,windowHeadroom} from './capacity.mjs';
 import {providersOf,usageProvidersOf} from './providers.mjs';
+import {readCatalog,reconcile,summarize} from './discover.mjs';
 import {withAntigravityUsage,recordExhausted,quotaStatus,quotaError} from './quota.mjs';
 import {localModelStatus,applyLocalAvailability} from './local.mjs';
 import {failover} from './failover.mjs';
@@ -57,6 +58,15 @@ async function main() {
  if(command==='port') return portCommand(args);
  const config=read(configPath);
  validateCorpAdmission(config.corpAdmission);
+ // discover <config> [--all] [--write]: fill and add registry rows from Orca's agent and model catalog.
+ if(command==='discover'){
+   const opts=[inputPath,...flags].filter(a=>a!==undefined);
+   if(opts.some(o=>!['--write','--all'].includes(o)))throw Error('Usage: discover <config> [--all] [--write]');
+   const {registry,report}=reconcile(config.registry,await readCatalog(),{all:opts.includes('--all')});
+   const write=opts.includes('--write');
+   if(write)writeConfig(configPath,{...config,registry});
+   return {...summarize(report,{written:write}),details:report};
+ }
  const store=new Store(config.statePath,config.limits,{providers:providersOf(config.registry)});
  let result;
  // The profile with the pin for this pick: `names` say who it is for, and Orca says who is calling.
@@ -209,7 +219,7 @@ async function main() {
  else if(command==='settle') {if(!flags.includes('--confirmed'))throw Error('Confirm actual usage and dispatch outcome first');const x=read(inputPath);result=store.settle(x.id,x.actualMicros,x.outcome);}
  else if(command==='reconcile') {if(!flags.includes('--confirmed'))throw Error('Confirm dispatch outcome first');result=await reconcileLaunch({store,registry:config.registry,id:inputPath});}
  else if(command==='rollover'){if(inputPath!=='--confirmed'||flags.length)throw Error('Confirm all reservations and provider reset before rollover');result=store.rollover();}
- else throw Error('Commands: pick, routing, failover, attach, release, handoff-save, handoff-read, report-save, report-read, memory, work, projects, port,benchmark, route, launch, collect, verify, status, doctor, message, context, compress, settle, reconcile, rollover, exhausted, unlock');
+ else throw Error('Commands: discover, pick, routing, failover, attach, release, handoff-save, handoff-read, report-save, report-read, memory, work, projects, port,benchmark, route, launch, collect, verify, status, doctor, message, context, compress, settle, reconcile, rollover, exhausted, unlock');
  return result;
 }
 try {console.log(JSON.stringify(await main(),null,2));}

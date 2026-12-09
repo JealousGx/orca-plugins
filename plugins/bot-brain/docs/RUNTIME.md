@@ -91,6 +91,27 @@ Orca reports no Antigravity usage, so Brain tracks it in the ledger (`quota.anti
 
 Model IDs differ per Orca install. The example configs use `REPLACE_WITH_HOST_ID`; run `discover` to fill them from your host, and keep a model switched off until its ID is verified.
 
+### Discovery (`discover`)
+
+`node src/cli.mjs discover <config>` asks Orca which agents are installed (`orca agent installed`) and which model IDs and efforts each takes at launch (`orca agent models --agent <id>`), then shows what it would change. Add `--write` to save; the previous config is kept as `<config>.bak-routing`.
+
+- A placeholder row (`REPLACE_WITH_HOST_ID`) is filled when a catalog model names its family, and the exact version when the row ID gives one (`opus-5.5-low` → `claude-opus-5-5`). Orca lists newest first, so `sonnet-high` gets the newest Sonnet. Aliases such as `opus` are never written. A family the host does not offer (Sol or Terra on a free Codex plan) stays a placeholder and is listed as unmatched.
+- An existing row the catalog lists is marked `hostVerified`; one it does not list is reported as missing and left unchanged.
+- An agent with no rows yet is a new provider: each of its models (and each effort it takes) becomes a row that is host-verified, switched off and in no routing list. For providers already configured, extra models are only listed; `--all` adds them too.
+- OpenCode takes no effort at launch, so its rows have none even where the catalog lists efforts. Agents that cannot take a model at launch (Devin, Gemini CLI) are listed with Orca's reason.
+- Discovery never switches a model on or off and never edits routing lists.
+
+Any agent a registry row names is a provider: it can be excluded, kept owner-only, reserved and given a call allocation without a code change. Plan usage counts for it when Orca reports usage under the same ID.
+
+To route a discovered model, make it a peer of a model already in the lists, then switch it on:
+
+```sh
+node src/cli.mjs routing config/runtime.local.json peer grok-4.7-high sonnet-high
+node src/cli.mjs routing config/runtime.local.json model grok-4.7-high on
+```
+
+`peer` adds the new model next to its partner in every function list and peer group, and copies the partner's capabilities, strength and context size if the new row has none. Antigravity: Orca 1.4.299 lists `gemini-4-hydrogen` with separate efforts, unlike the effort-suffixed IDs `agy models` prints; discovery writes Orca's form, so confirm the first live Hydrogen launch.
+
 ## Local model detection
 
 With `profile.localDetection: true`, `route` and `launch` ask the Ollama already running at `http://127.0.0.1:11434` for its models (`GET /api/tags`, 2 second timeout). Registry entries with `local: true` are available only when Ollama answers and the entry's `modelId` exactly matches a listed name, such as `gemma4-32k:12b`; otherwise they are unavailable. This overrides the entry's configured `available` value in both directions, so turn detection off to disable a listed model by hand. `hostVerified` is not changed: live dispatch still requires it. `doctor` always reports the result under `local`. Nothing is started or pulled, and only loopback endpoints are accepted.
@@ -384,3 +405,4 @@ When Orca reports an escalation with `failureKind: "usageLimitReached"`, `resets
 ## Corp-managed worker admission
 
 Optional `corpAdmission.stateDir` requires a one-use keyed Corp launch intent. Direct pick (including preview flags), failover and benchmark are denied in that mode. Dry route and reconciliation remain available. See [managed admission](CORP_ADMISSION.md) for configuration, migration and trust boundaries.
+

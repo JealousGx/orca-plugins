@@ -140,6 +140,29 @@ export function applyRoutingChange(config,change){
     const list=new Set(profile.ownerOnlyProviders??[]);
     if(ownerOnly)list.add(provider);else list.delete(provider);
     if(list.size)profile.ownerOnlyProviders=[...list];else delete profile.ownerOnlyProviders;
+  }else if(change.action==='peer'){
+    // peer: a model joins every function list and peer group its partner is in, and takes the partner's
+    // work settings if it has none of its own (a discovered row). It stays switched off until turned on.
+    const {model:id,with:partnerId}=change;
+    if(id===partnerId)throw Error('a model cannot be its own peer');
+    const m=next.registry.find(x=>x.id===id),partner=next.registry.find(x=>x.id===partnerId);
+    if(!m)throw Error(`"${id}" is not a configured model`);
+    if(!partner)throw Error(`"${partnerId}" is not a configured model`);
+    const why=turnOnBlock(m);
+    if(why)throw Error(`${id} cannot be a peer: ${why}`);
+    if(!m.capabilities?.length){
+      m.capabilities=[...partner.capabilities];
+      for(const k of ['strength','contextTokens'])if(Number.isFinite(partner[k]))m[k]=partner[k];
+    }
+    let joined=0;
+    for(const [fn,ids] of Object.entries(profile.functions??{}))if(ids.includes(partnerId)&&!ids.includes(id)){ids.splice(ids.indexOf(partnerId)+1,0,id);joined++;}
+    for(const table of Object.values(profile.workloads??{}))for(const tiers of Object.values(table)){
+      tiers.forEach((entry,i)=>{
+        const group=Array.isArray(entry)?entry:[entry];
+        if(group.includes(partnerId)&&!group.includes(id)){tiers[i]=[...group,id];joined++;}
+      });
+    }
+    if(!joined)throw Error(`${partnerId} is in no routing list, so ${id} would join nothing`);
   }else throw Error('Unknown change');
   return next;
 }
@@ -158,6 +181,7 @@ export function parseRoutingArgs(rest){
   if(action==='set'&&a.length===3)return {action,function:a[0],workload:a[1],model:a[2]};
   if(action==='reset'&&a.length===2)return {action,function:a[0],workload:a[1]};
   if(action==='model'&&a.length===2&&['on','off'].includes(a[1]))return {action,model:a[0],on:a[1]==='on'};
+  if(action==='peer'&&a.length===2)return {action,model:a[0],with:a[1]};
   if(action==='provider'&&a.length===2&&['owner-only','automatic'].includes(a[1]))return {action,provider:a[0],ownerOnly:a[1]==='owner-only'};
-  throw Error('Usage: routing <config> show | set <function> <workload> <model> | reset <function> <workload> | model <model> on|off | provider <provider> owner-only|automatic');
+  throw Error('Usage: routing <config> show | set <function> <workload> <model> | reset <function> <workload> | model <model> on|off | provider <provider> owner-only|automatic | peer <new-model> <existing-model>');
 }

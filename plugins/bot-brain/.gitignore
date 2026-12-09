@@ -1,5 +1,7 @@
 .brain-state/
 config/*.local.json
+config/*.local.json.bak-routing
+config/*.local.json.tmp-*
 .env
 node_modules/
 

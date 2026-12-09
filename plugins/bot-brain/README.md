@@ -14,7 +14,7 @@ The plugin runs its own code on your machine with your user account's access. Or
 
 1. Node 20+ is needed for the CLI. Run `npm test` in a clone to check it.
 2. Copy `config/runtime.example.json` to `config/runtime.local.json` (git ignores it).
-3. Set an absolute ledger `statePath` and replace the placeholder model IDs with ones your Orca install really has.
+3. Set an absolute ledger `statePath`, then fill the placeholder model IDs from your Orca install: `node src/cli.mjs discover config/runtime.local.json` shows the changes and `--write` saves them ([discovery](docs/RUNTIME.md#discovery-discover)).
 4. In Bot Brain plugin settings, enter the absolute path to that file as `configPath`.
 5. Open Bot Brain in the sidebar and refresh.
 
