@@ -19,8 +19,8 @@
       "releases": [
         {
           "version": "0.4.0",
-          "commit": "6d5d856641624a8cdc9eb74da9e4322938176f2c",
-          "contentHash": "1f698b15976c960e19b24b8ec963b0e00fc389b43cc1e76319fb79ebbd598d1c",
+          "commit": "ce0c23a0bc0cfc97278440f6db319359103b433f",
+          "contentHash": "c2006049c302b031e1677249f526ce2159fb59ec70530b883e0ccae3d51232e9",
           "execution": "trusted-worker",
           "minimumOrca": "1.4.291",
           "name": "Company HQ",
@@ -52,10 +52,33 @@
             "cover": {
               "path": "plugins/company-hq/docs/cover.png",
               "alt": "Company HQ dashboard: executive team, plan usage, activity and mandates",
-              "sha256": "b74d1f65020f9db409ef3d1f98fe4747000fe42706ea4853c9f4d30df30e6980",
+              "sha256": "0fe8cbd9a0d53ee9b957a19999dfb77332e07b2904db5df384642b7a04410ab6",
               "width": 1600,
               "height": 1000
-            }
+            },
+            "screenshots": [
+              {
+                "path": "plugins/company-hq/docs/screenshots/overview.png",
+                "alt": "Company HQ overview with the executive team, plan usage, activity and mandates",
+                "sha256": "aee34c36614ca4e778030923c611e5a5ab6f526d0ba7304adf202a0005be1b75",
+                "width": 1920,
+                "height": 1200
+              },
+              {
+                "path": "plugins/company-hq/docs/screenshots/people.png",
+                "alt": "People tab grouped by department, showing each bot and its model",
+                "sha256": "b055bde5d2d900ecbcdd28048b75f1e3b70bde11856efe961506f0da240e9af3",
+                "width": 1920,
+                "height": 1200
+              },
+              {
+                "path": "plugins/company-hq/docs/screenshots/authority.png",
+                "alt": "Authority tab with the chain of command and signed mandates",
+                "sha256": "fe7416dea8efd3256c443e0ec25b7049914d61ef8a841f798410cd5f44e79696",
+                "width": 1920,
+                "height": 1200
+              }
+            ]
           }
         }
       ]
