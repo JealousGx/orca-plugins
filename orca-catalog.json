@@ -19,8 +19,8 @@
       "releases": [
         {
           "version": "0.4.0",
-          "commit": "5305abb9c56a4d80cc41d42fbd1822356c7f89c6",
-          "contentHash": "bfde71939c72f91ad54bc27a9162c1cc9a96ac143c5d4af22f2f30571901297b",
+          "commit": "6d5d856641624a8cdc9eb74da9e4322938176f2c",
+          "contentHash": "1f698b15976c960e19b24b8ec963b0e00fc389b43cc1e76319fb79ebbd598d1c",
           "execution": "trusted-worker",
           "minimumOrca": "1.4.291",
           "name": "Company HQ",
@@ -47,7 +47,16 @@
           ],
           "editorFileTypes": [
             "companyhq"
-          ]
+          ],
+          "images": {
+            "cover": {
+              "path": "plugins/company-hq/docs/cover.png",
+              "alt": "Company HQ dashboard: executive team, plan usage, activity and mandates",
+              "sha256": "b74d1f65020f9db409ef3d1f98fe4747000fe42706ea4853c9f4d30df30e6980",
+              "width": 1600,
+              "height": 1000
+            }
+          }
         }
       ]
     }
