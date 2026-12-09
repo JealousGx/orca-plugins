@@ -18,12 +18,12 @@
       ],
       "releases": [
         {
-          "version": "0.3.0",
-          "commit": "a413163818acad40e1e1dccb14f69a7b8c713911",
-          "contentHash": "92d2110116f03f91b731de2ccfc2ac97a5d8faf31b8b6a61a54c5a348575133f",
+          "version": "0.4.0",
+          "commit": "c123d9b3677446432fcffefc524c10e069e8b145",
+          "contentHash": "063e4b9de8d5b6229c8e1544aa71bb6d3d958ab80de7b4136a17a462863df353",
           "execution": "trusted-worker",
           "minimumOrca": "1.4.291",
-          "name": "Bot Brain",
+          "name": "Company HQ",
           "contributes": [
             {
               "kind": "panels",
@@ -47,8 +47,7 @@
           ],
           "editorFileTypes": [
             "companyhq"
-          ],
-          "license": "MIT"
+          ]
         }
       ]
     }
