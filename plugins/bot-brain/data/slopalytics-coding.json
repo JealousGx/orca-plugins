@@ -1,0 +1,1176 @@
+{
+  "source": "https://slopalytics.com/ (Artificial Analysis data)",
+  "fetchedAt": "2026-11-29T09:51:24.211Z",
+  "rows": [
+    {
+      "family": "agnes-2-5-pro-theta",
+      "effort": "default",
+      "effortOrder": 35,
+      "coding": 14,
+      "codingCostPerTask": 0.727,
+      "intelligence": 24,
+      "costPerTask": 0.575
+    },
+    {
+      "family": "claude-4-5-haiku",
+      "effort": "default",
+      "effortOrder": 35,
+      "coding": 0.3,
+      "codingCostPerTask": 1.293,
+      "intelligence": 7.4,
+      "costPerTask": 0.532
+    },
+    {
+      "family": "claude-fable-5-1",
+      "effort": "low",
+      "effortOrder": 20,
+      "coding": 29.9,
+      "codingCostPerTask": 4.986,
+      "intelligence": 38.7,
+      "costPerTask": 4.471
+    },
+    {
+      "family": "claude-fable-5-1",
+      "effort": "medium",
+      "effortOrder": 30,
+      "coding": 35.2,
+      "codingCostPerTask": 6.458,
+      "intelligence": 43.2,
+      "costPerTask": 5.564
+    },
+    {
+      "family": "claude-fable-5-1",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 39,
+      "codingCostPerTask": 9.055,
+      "intelligence": 47.2,
+      "costPerTask": 7.54
+    },
+    {
+      "family": "claude-fable-5-1",
+      "effort": "xhigh",
+      "effortOrder": 50,
+      "coding": 43.5,
+      "codingCostPerTask": 13.8,
+      "intelligence": 50,
+      "costPerTask": 10.847
+    },
+    {
+      "family": "claude-fable-5-1",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 39.8,
+      "codingCostPerTask": 17.283,
+      "intelligence": 49.2,
+      "costPerTask": 12.994
+    },
+    {
+      "family": "claude-fable-5-2",
+      "effort": "low",
+      "effortOrder": 20,
+      "coding": 44.9,
+      "codingCostPerTask": 3.006,
+      "intelligence": 53.9,
+      "costPerTask": 3.097
+    },
+    {
+      "family": "claude-fable-5-2",
+      "effort": "medium",
+      "effortOrder": 30,
+      "coding": 46.8,
+      "codingCostPerTask": 3.712,
+      "intelligence": 56.4,
+      "costPerTask": 3.803
+    },
+    {
+      "family": "claude-fable-5-2",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 53.3,
+      "codingCostPerTask": 11.169,
+      "intelligence": 61.8,
+      "costPerTask": 9.078
+    },
+    {
+      "family": "claude-fable-5-2",
+      "effort": "xhigh",
+      "effortOrder": 50,
+      "coding": 53.2,
+      "codingCostPerTask": 21.173,
+      "intelligence": 62.2,
+      "costPerTask": 14.829
+    },
+    {
+      "family": "claude-fable-5-2",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 53.1,
+      "codingCostPerTask": 38.66,
+      "intelligence": 64.6,
+      "costPerTask": 26.539
+    },
+    {
+      "family": "claude-haiku-5-5",
+      "effort": "low",
+      "effortOrder": 20,
+      "coding": 9.9,
+      "codingCostPerTask": 0.071,
+      "intelligence": 18.6,
+      "costPerTask": 0.044
+    },
+    {
+      "family": "claude-haiku-5-5",
+      "effort": "medium",
+      "effortOrder": 30,
+      "coding": 15.7,
+      "codingCostPerTask": 0.123,
+      "intelligence": 24.6,
+      "costPerTask": 0.092
+    },
+    {
+      "family": "claude-haiku-5-5",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 22.6,
+      "codingCostPerTask": 0.217,
+      "intelligence": 29.9,
+      "costPerTask": 0.159
+    },
+    {
+      "family": "claude-haiku-5-5",
+      "effort": "xhigh",
+      "effortOrder": 50,
+      "coding": 29.7,
+      "codingCostPerTask": 0.338,
+      "intelligence": 34.6,
+      "costPerTask": 0.248
+    },
+    {
+      "family": "claude-haiku-5-5",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 34.1,
+      "codingCostPerTask": 0.537,
+      "intelligence": 36.5,
+      "costPerTask": 0.411
+    },
+    {
+      "family": "claude-opus-5",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 38.3,
+      "codingCostPerTask": 15.105,
+      "intelligence": 44.2,
+      "costPerTask": 11.821
+    },
+    {
+      "family": "claude-opus-5-5",
+      "effort": "low",
+      "effortOrder": 20,
+      "coding": 22,
+      "codingCostPerTask": 1.207,
+      "intelligence": 34.8,
+      "costPerTask": 0.976
+    },
+    {
+      "family": "claude-opus-5-5",
+      "effort": "medium",
+      "effortOrder": 30,
+      "coding": 40.9,
+      "codingCostPerTask": 2.643,
+      "intelligence": 48.2,
+      "costPerTask": 2.451
+    },
+    {
+      "family": "claude-opus-5-5",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 44.2,
+      "codingCostPerTask": 3.541,
+      "intelligence": 51.8,
+      "costPerTask": 3.465
+    },
+    {
+      "family": "claude-opus-5-5",
+      "effort": "xhigh",
+      "effortOrder": 50,
+      "coding": 50.1,
+      "codingCostPerTask": 7.408,
+      "intelligence": 57.4,
+      "costPerTask": 6.047
+    },
+    {
+      "family": "claude-opus-5-5",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 51.7,
+      "codingCostPerTask": 13.317,
+      "intelligence": 59.1,
+      "costPerTask": 10.036
+    },
+    {
+      "family": "claude-sonnet-5-5",
+      "effort": "low",
+      "effortOrder": 20,
+      "coding": 12.6,
+      "codingCostPerTask": 0.664,
+      "intelligence": 25.6,
+      "costPerTask": 0.511
+    },
+    {
+      "family": "claude-sonnet-5-5",
+      "effort": "medium",
+      "effortOrder": 30,
+      "coding": 18.5,
+      "codingCostPerTask": 0.825,
+      "intelligence": 30.8,
+      "costPerTask": 0.781
+    },
+    {
+      "family": "claude-sonnet-5-5",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 33,
+      "codingCostPerTask": 1.331,
+      "intelligence": 41.5,
+      "costPerTask": 1.636
+    },
+    {
+      "family": "claude-sonnet-5-5",
+      "effort": "xhigh",
+      "effortOrder": 50,
+      "coding": 44.2,
+      "codingCostPerTask": 4.06,
+      "intelligence": 49.9,
+      "costPerTask": 4.092
+    },
+    {
+      "family": "claude-sonnet-5-5",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 50.5,
+      "codingCostPerTask": 11.993,
+      "intelligence": 54.5,
+      "costPerTask": 10.021
+    },
+    {
+      "family": "command-a-plus",
+      "effort": "default",
+      "effortOrder": 35,
+      "coding": 0.2,
+      "codingCostPerTask": 0,
+      "intelligence": 6.2,
+      "costPerTask": 0
+    },
+    {
+      "family": "deepseek-v4-1-flash-1017",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 21.6,
+      "codingCostPerTask": 0.523,
+      "intelligence": 28.6,
+      "costPerTask": 0.456
+    },
+    {
+      "family": "deepseek-v4-1-flash-1017",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 30.6,
+      "codingCostPerTask": 0.663,
+      "intelligence": 32.6,
+      "costPerTask": 0.602
+    },
+    {
+      "family": "deepseek-v4-pro",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 12.4,
+      "codingCostPerTask": 1.351,
+      "intelligence": 20.8,
+      "costPerTask": 0.849
+    },
+    {
+      "family": "deepseek-v4-pro",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 15.9,
+      "codingCostPerTask": 2.601,
+      "intelligence": 23.1,
+      "costPerTask": 1.769
+    },
+    {
+      "family": "gemini-3-1-flash-lite",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 0.6,
+      "codingCostPerTask": 0.586,
+      "intelligence": 6.2,
+      "costPerTask": 0.194
+    },
+    {
+      "family": "gemini-3-5-flash-lite",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 4,
+      "codingCostPerTask": 1.914,
+      "intelligence": 11.7,
+      "costPerTask": 0.693
+    },
+    {
+      "family": "gemini-3-8-flash",
+      "effort": "medium",
+      "effortOrder": 30,
+      "coding": 17.8,
+      "codingCostPerTask": 12.635,
+      "intelligence": 30.1,
+      "costPerTask": 6.259
+    },
+    {
+      "family": "gemini-3-8-flash",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 19.1,
+      "codingCostPerTask": 16.202,
+      "intelligence": 30.8,
+      "costPerTask": 7.766
+    },
+    {
+      "family": "gemini-4-argon",
+      "effort": "medium",
+      "effortOrder": 30,
+      "coding": 37,
+      "codingCostPerTask": 7.188,
+      "intelligence": 47.6,
+      "costPerTask": 4.315
+    },
+    {
+      "family": "gemini-4-argon",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 38.3,
+      "codingCostPerTask": 8.333,
+      "intelligence": 50.4,
+      "costPerTask": 4.973
+    },
+    {
+      "family": "gemini-4-carbon",
+      "effort": "low",
+      "effortOrder": 20,
+      "coding": 42.8,
+      "codingCostPerTask": 7.634,
+      "intelligence": 54.2,
+      "costPerTask": 4.683
+    },
+    {
+      "family": "gemini-4-carbon",
+      "effort": "medium",
+      "effortOrder": 30,
+      "coding": 47.9,
+      "codingCostPerTask": 6.166,
+      "intelligence": 58.3,
+      "costPerTask": 4.157
+    },
+    {
+      "family": "gemini-4-carbon",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 50.4,
+      "codingCostPerTask": 7.265,
+      "intelligence": 60,
+      "costPerTask": 4.897
+    },
+    {
+      "family": "gemini-4-hydrogen",
+      "effort": "low",
+      "effortOrder": 20,
+      "coding": 8.2,
+      "codingCostPerTask": 0.49,
+      "intelligence": 26.9,
+      "costPerTask": 0.292
+    },
+    {
+      "family": "gemini-4-hydrogen",
+      "effort": "medium",
+      "effortOrder": 30,
+      "coding": 30.6,
+      "codingCostPerTask": 1.21,
+      "intelligence": 41.2,
+      "costPerTask": 0.798
+    },
+    {
+      "family": "gemini-4-hydrogen",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 43.4,
+      "codingCostPerTask": 2.668,
+      "intelligence": 50.8,
+      "costPerTask": 1.873
+    },
+    {
+      "family": "gemini-4-hydrogen",
+      "effort": "xhigh",
+      "effortOrder": 50,
+      "coding": 44.8,
+      "codingCostPerTask": 4.142,
+      "intelligence": 53.9,
+      "costPerTask": 3.16
+    },
+    {
+      "family": "gemini-4-neon",
+      "effort": "low",
+      "effortOrder": 20,
+      "coding": 29.3,
+      "codingCostPerTask": 1.083,
+      "intelligence": 44.1,
+      "costPerTask": 0.745
+    },
+    {
+      "family": "gemini-4-neon",
+      "effort": "medium",
+      "effortOrder": 30,
+      "coding": 44,
+      "codingCostPerTask": 2.624,
+      "intelligence": 54.9,
+      "costPerTask": 1.905
+    },
+    {
+      "family": "gemini-4-neon",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 50.6,
+      "codingCostPerTask": 4.915,
+      "intelligence": 59.6,
+      "costPerTask": 3.743
+    },
+    {
+      "family": "gemini-4-neon",
+      "effort": "xhigh",
+      "effortOrder": 50,
+      "coding": 52.1,
+      "codingCostPerTask": 7.867,
+      "intelligence": 61.4,
+      "costPerTask": 6.445
+    },
+    {
+      "family": "gemma-4-e4b",
+      "effort": "default",
+      "effortOrder": 35,
+      "coding": 0,
+      "codingCostPerTask": 0.018,
+      "intelligence": 4.8,
+      "costPerTask": 0.008
+    },
+    {
+      "family": "glm-5-3",
+      "effort": "low",
+      "effortOrder": 20,
+      "coding": 21.6,
+      "codingCostPerTask": 3.466,
+      "intelligence": 23.1,
+      "costPerTask": 1.575
+    },
+    {
+      "family": "glm-5-3",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 29.7,
+      "codingCostPerTask": 6.885,
+      "intelligence": 31.7,
+      "costPerTask": 5.009
+    },
+    {
+      "family": "glm-5-3-flash",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 23.7,
+      "codingCostPerTask": 0.623,
+      "intelligence": 27.8,
+      "costPerTask": 0.583
+    },
+    {
+      "family": "gpt-5-6-luna",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 15.2,
+      "codingCostPerTask": 0.566,
+      "intelligence": 23.8,
+      "costPerTask": 0.331
+    },
+    {
+      "family": "gpt-5-6-terra",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 28.5,
+      "codingCostPerTask": 4.777,
+      "intelligence": 32.3,
+      "costPerTask": 3.735
+    },
+    {
+      "family": "gpt-6-1-sol",
+      "effort": "low",
+      "effortOrder": 20,
+      "coding": 24.4,
+      "codingCostPerTask": 0.274,
+      "intelligence": 34.8,
+      "costPerTask": 0.161
+    },
+    {
+      "family": "gpt-6-1-sol",
+      "effort": "medium",
+      "effortOrder": 30,
+      "coding": 39.2,
+      "codingCostPerTask": 0.492,
+      "intelligence": 46.3,
+      "costPerTask": 0.359
+    },
+    {
+      "family": "gpt-6-1-sol",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 42.6,
+      "codingCostPerTask": 0.709,
+      "intelligence": 50.3,
+      "costPerTask": 0.591
+    },
+    {
+      "family": "gpt-6-1-sol",
+      "effort": "xhigh",
+      "effortOrder": 50,
+      "coding": 44.7,
+      "codingCostPerTask": 0.832,
+      "intelligence": 52.5,
+      "costPerTask": 0.764
+    },
+    {
+      "family": "gpt-6-1-sol",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 46.8,
+      "codingCostPerTask": 1.407,
+      "intelligence": 54.6,
+      "costPerTask": 1.272
+    },
+    {
+      "family": "gpt-6-1-terra",
+      "effort": "low",
+      "effortOrder": 20,
+      "coding": 20.8,
+      "codingCostPerTask": 0.107,
+      "intelligence": 29.4,
+      "costPerTask": 0.071
+    },
+    {
+      "family": "gpt-6-1-terra",
+      "effort": "medium",
+      "effortOrder": 30,
+      "coding": 33.7,
+      "codingCostPerTask": 0.265,
+      "intelligence": 38.2,
+      "costPerTask": 0.169
+    },
+    {
+      "family": "gpt-6-1-terra",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 39.2,
+      "codingCostPerTask": 0.41,
+      "intelligence": 42.4,
+      "costPerTask": 0.259
+    },
+    {
+      "family": "gpt-6-1-terra",
+      "effort": "xhigh",
+      "effortOrder": 50,
+      "coding": 40.7,
+      "codingCostPerTask": 0.605,
+      "intelligence": 45.3,
+      "costPerTask": 0.401
+    },
+    {
+      "family": "gpt-6-1-terra",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 47.6,
+      "codingCostPerTask": 1.37,
+      "intelligence": 51.3,
+      "costPerTask": 0.961
+    },
+    {
+      "family": "gpt-6-2-astra",
+      "effort": "low",
+      "effortOrder": 20,
+      "coding": 40,
+      "codingCostPerTask": 0.803,
+      "intelligence": 45.7,
+      "costPerTask": 0.662
+    },
+    {
+      "family": "gpt-6-2-astra",
+      "effort": "medium",
+      "effortOrder": 30,
+      "coding": 51.4,
+      "codingCostPerTask": 1.849,
+      "intelligence": 57,
+      "costPerTask": 1.618
+    },
+    {
+      "family": "gpt-6-2-astra",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 52.3,
+      "codingCostPerTask": 2.847,
+      "intelligence": 60.1,
+      "costPerTask": 2.074
+    },
+    {
+      "family": "gpt-6-2-astra",
+      "effort": "xhigh",
+      "effortOrder": 50,
+      "coding": 55,
+      "codingCostPerTask": 3.401,
+      "intelligence": 61.6,
+      "costPerTask": 2.521
+    },
+    {
+      "family": "gpt-6-2-astra",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 52.9,
+      "codingCostPerTask": 5.383,
+      "intelligence": 62.1,
+      "costPerTask": 3.998
+    },
+    {
+      "family": "gpt-6-2-sol",
+      "effort": "low",
+      "effortOrder": 20,
+      "coding": 34,
+      "codingCostPerTask": 0.274,
+      "intelligence": 40.6,
+      "costPerTask": 0.184
+    },
+    {
+      "family": "gpt-6-2-sol",
+      "effort": "medium",
+      "effortOrder": 30,
+      "coding": 47.3,
+      "codingCostPerTask": 0.546,
+      "intelligence": 52.7,
+      "costPerTask": 0.406
+    },
+    {
+      "family": "gpt-6-2-sol",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 47.6,
+      "codingCostPerTask": 0.703,
+      "intelligence": 54.9,
+      "costPerTask": 0.564
+    },
+    {
+      "family": "gpt-6-2-sol",
+      "effort": "xhigh",
+      "effortOrder": 50,
+      "coding": 48.1,
+      "codingCostPerTask": 0.854,
+      "intelligence": 55.7,
+      "costPerTask": 0.648
+    },
+    {
+      "family": "gpt-6-2-sol",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 50.7,
+      "codingCostPerTask": 1.296,
+      "intelligence": 57.3,
+      "costPerTask": 1.014
+    },
+    {
+      "family": "gpt-6-astra",
+      "effort": "low",
+      "effortOrder": 20,
+      "coding": 32.5,
+      "codingCostPerTask": 1.702,
+      "intelligence": 43.3,
+      "costPerTask": 1.424
+    },
+    {
+      "family": "gpt-6-astra",
+      "effort": "medium",
+      "effortOrder": 30,
+      "coding": 41.7,
+      "codingCostPerTask": 3.449,
+      "intelligence": 51.6,
+      "costPerTask": 2.732
+    },
+    {
+      "family": "gpt-6-astra",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 45.7,
+      "codingCostPerTask": 3.878,
+      "intelligence": 54.8,
+      "costPerTask": 3.239
+    },
+    {
+      "family": "gpt-6-astra",
+      "effort": "xhigh",
+      "effortOrder": 50,
+      "coding": 48.7,
+      "codingCostPerTask": 4.768,
+      "intelligence": 55.3,
+      "costPerTask": 3.659
+    },
+    {
+      "family": "gpt-6-astra",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 49.1,
+      "codingCostPerTask": 7.323,
+      "intelligence": 56.9,
+      "costPerTask": 6.245
+    },
+    {
+      "family": "gpt-6-luna",
+      "effort": "low",
+      "effortOrder": 20,
+      "coding": 1.3,
+      "codingCostPerTask": 0.007,
+      "intelligence": 9.7,
+      "costPerTask": 0.005
+    },
+    {
+      "family": "gpt-6-luna",
+      "effort": "medium",
+      "effortOrder": 30,
+      "coding": 8.7,
+      "codingCostPerTask": 0.06,
+      "intelligence": 18.5,
+      "costPerTask": 0.042
+    },
+    {
+      "family": "gpt-6-luna",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 13,
+      "codingCostPerTask": 0.099,
+      "intelligence": 21.4,
+      "costPerTask": 0.073
+    },
+    {
+      "family": "gpt-6-luna",
+      "effort": "xhigh",
+      "effortOrder": 50,
+      "coding": 14.3,
+      "codingCostPerTask": 0.145,
+      "intelligence": 23.5,
+      "costPerTask": 0.104
+    },
+    {
+      "family": "gpt-6-luna",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 20.2,
+      "codingCostPerTask": 0.2,
+      "intelligence": 27.9,
+      "costPerTask": 0.152
+    },
+    {
+      "family": "gpt-6-sol",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 38.9,
+      "codingCostPerTask": 3.005,
+      "intelligence": 44.2,
+      "costPerTask": 2.466
+    },
+    {
+      "family": "gpt-oss-120b",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 0,
+      "codingCostPerTask": 0.759,
+      "intelligence": 3.8,
+      "costPerTask": 0.345
+    },
+    {
+      "family": "granite-4-2-8b",
+      "effort": "default",
+      "effortOrder": 35,
+      "coding": 0,
+      "codingCostPerTask": 0.063,
+      "intelligence": 5.1,
+      "costPerTask": 0.04
+    },
+    {
+      "family": "grok-4-6",
+      "effort": "xhigh",
+      "effortOrder": 50,
+      "coding": 18.7,
+      "codingCostPerTask": 5.928,
+      "intelligence": 31,
+      "costPerTask": 4.679
+    },
+    {
+      "family": "grok-4-7",
+      "effort": "low",
+      "effortOrder": 20,
+      "coding": 19.6,
+      "codingCostPerTask": 4.609,
+      "intelligence": 31.1,
+      "costPerTask": 2.922
+    },
+    {
+      "family": "grok-4-7",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 26.6,
+      "codingCostPerTask": 9.685,
+      "intelligence": 35.2,
+      "costPerTask": 6.184
+    },
+    {
+      "family": "grok-4-7",
+      "effort": "xhigh",
+      "effortOrder": 50,
+      "coding": 27.5,
+      "codingCostPerTask": 13.271,
+      "intelligence": 35.5,
+      "costPerTask": 7.772
+    },
+    {
+      "family": "inkling",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 1.9,
+      "codingCostPerTask": 1.504,
+      "intelligence": 11,
+      "costPerTask": 0.617
+    },
+    {
+      "family": "inkling",
+      "effort": "xhigh",
+      "effortOrder": 50,
+      "coding": 2.8,
+      "codingCostPerTask": 2.996,
+      "intelligence": 12.5,
+      "costPerTask": 1.352
+    },
+    {
+      "family": "inkling-2-small",
+      "effort": "default",
+      "effortOrder": 35,
+      "coding": 20.5,
+      "codingCostPerTask": 1.749,
+      "intelligence": 30.6,
+      "costPerTask": 1.178
+    },
+    {
+      "family": "inkling-small",
+      "effort": "default",
+      "effortOrder": 35,
+      "coding": 3.3,
+      "codingCostPerTask": 0.423,
+      "intelligence": 12.9,
+      "costPerTask": 0.203
+    },
+    {
+      "family": "inkling-small",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 1.1,
+      "codingCostPerTask": 0.12,
+      "intelligence": 9.6,
+      "costPerTask": 0.061
+    },
+    {
+      "family": "k2-horizon-375b-a23b",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 7.7,
+      "codingCostPerTask": 0,
+      "intelligence": 17.8,
+      "costPerTask": 0
+    },
+    {
+      "family": "kimi-k3",
+      "effort": "low",
+      "effortOrder": 20,
+      "coding": 11.6,
+      "codingCostPerTask": 4.699,
+      "intelligence": 17.4,
+      "costPerTask": 2.369
+    },
+    {
+      "family": "kimi-k3-1-pro",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 42.1,
+      "codingCostPerTask": 3.534,
+      "intelligence": 46.5,
+      "costPerTask": 3.681
+    },
+    {
+      "family": "lfm3-1-7b",
+      "effort": "default",
+      "effortOrder": 35,
+      "coding": 0,
+      "codingCostPerTask": 0.443,
+      "intelligence": 6,
+      "costPerTask": 0.173
+    },
+    {
+      "family": "lfm3-vl-2b",
+      "effort": "default",
+      "effortOrder": 35,
+      "coding": 0,
+      "codingCostPerTask": 0.228,
+      "intelligence": 1.7,
+      "costPerTask": 0.124
+    },
+    {
+      "family": "mimo-v2-6-flash",
+      "effort": "default",
+      "effortOrder": 35,
+      "coding": 22.1,
+      "codingCostPerTask": 0.157,
+      "intelligence": 26.7,
+      "costPerTask": 0.129
+    },
+    {
+      "family": "mimo-v2-6-pro",
+      "effort": "default",
+      "effortOrder": 35,
+      "coding": 28.3,
+      "codingCostPerTask": 0.329,
+      "intelligence": 29.9,
+      "costPerTask": 0.257
+    },
+    {
+      "family": "minimax-m3",
+      "effort": "default",
+      "effortOrder": 35,
+      "coding": 13.9,
+      "codingCostPerTask": 1.989,
+      "intelligence": 18.9,
+      "costPerTask": 1.285
+    },
+    {
+      "family": "minimax-m3-1-flash",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 22.8,
+      "codingCostPerTask": 0.652,
+      "intelligence": 29.1,
+      "costPerTask": 0.491
+    },
+    {
+      "family": "mistral-large-4",
+      "effort": "medium",
+      "effortOrder": 30,
+      "coding": 17.3,
+      "codingCostPerTask": 1.767,
+      "intelligence": 23.1,
+      "costPerTask": 1.412
+    },
+    {
+      "family": "mistral-large-4",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 18.9,
+      "codingCostPerTask": 2.492,
+      "intelligence": 26.1,
+      "costPerTask": 2.062
+    },
+    {
+      "family": "mistral-large-4-preview",
+      "effort": "default",
+      "effortOrder": 35,
+      "coding": 18.9,
+      "codingCostPerTask": 7.316,
+      "intelligence": 25.3,
+      "costPerTask": 4.209
+    },
+    {
+      "family": "mistral-medium-3-5",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 1.1,
+      "codingCostPerTask": 1.844,
+      "intelligence": 4.6,
+      "costPerTask": 1.039
+    },
+    {
+      "family": "mistral-small-4",
+      "effort": "default",
+      "effortOrder": 35,
+      "coding": 0,
+      "codingCostPerTask": 0.109,
+      "intelligence": 4.3,
+      "costPerTask": 0.04
+    },
+    {
+      "family": "muse-ember",
+      "effort": "xhigh",
+      "effortOrder": 50,
+      "coding": 27.3,
+      "codingCostPerTask": 0.135,
+      "intelligence": 34.1,
+      "costPerTask": 0.116
+    },
+    {
+      "family": "muse-ember",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 32.7,
+      "codingCostPerTask": 0.164,
+      "intelligence": 36,
+      "costPerTask": 0.136
+    },
+    {
+      "family": "muse-spark-1-3",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 27.2,
+      "codingCostPerTask": 3.983,
+      "intelligence": 36.6,
+      "costPerTask": 2.386
+    },
+    {
+      "family": "muse-spark-open",
+      "effort": "xhigh",
+      "effortOrder": 50,
+      "coding": 7.8,
+      "codingCostPerTask": 3.67,
+      "intelligence": 24.9,
+      "costPerTask": 2.018
+    },
+    {
+      "family": "muse-wonder",
+      "effort": "high",
+      "effortOrder": 40,
+      "coding": 31.3,
+      "codingCostPerTask": 5.062,
+      "intelligence": 40.5,
+      "costPerTask": 4.561
+    },
+    {
+      "family": "muse-wonder",
+      "effort": "max",
+      "effortOrder": 60,
+      "coding": 37.5,
+      "codingCostPerTask": 7.911,
+      "intelligence": 43.6,
+      "costPerTask": 6.952
+    },
+    {
+      "family": "nemotron-3-ultra-550b-a55b",
+      "effort": "default",
+      "effortOrder": 35,
+      "coding": 0.9,
+      "codingCostPerTask": 3.572,
+      "intelligence": 11.8,
+      "costPerTask": 2.21
+    },
+    {
+      "family": "north-mini-code",
+      "effort": "default",
+      "effortOrder": 35,
+      "coding": 0.3,
+      "codingCostPerTask": 0,
+      "intelligence": 3.4,
+      "costPerTask": 0
+    },
+    {
+      "family": "qwen3-8-27b",
+      "effort": "low",
+      "effortOrder": 20,
+      "coding": 8.4,
+      "codingCostPerTask": 4.505,
+      "intelligence": 15.7,
+      "costPerTask": 1.906
+    },
+    {
+      "family": "qwen3-8-27b",
+      "effort": "medium",
+      "effortOrder": 30,
+      "coding": 8.9,
+      "codingCostPerTask": 4.827,
+      "intelligence": 17.5,
+      "costPerTask": 2.16
+    },
+    {
+      "family": "qwen3-8-27b",
+      "effort": "xhigh",
+      "effortOrder": 50,
+      "coding": 11.2,
+      "codingCostPerTask": 4.513,
+      "intelligence": 20.1,
+      "costPerTask": 3.53
+    },
+    {
+      "family": "qwen3-8-flash-next",
+      "effort": "default",
+      "effortOrder": 35,
+      "coding": 26.4,
+      "codingCostPerTask": 0.642,
+      "intelligence": 28.6,
+      "costPerTask": 0.569
+    },
+    {
+      "family": "qwen3-8-max",
+      "effort": "xhigh",
+      "effortOrder": 50,
+      "coding": 29.6,
+      "codingCostPerTask": 11.497,
+      "intelligence": 33.7,
+      "costPerTask": 10.024
+    },
+    {
+      "family": "qwen4-max",
+      "effort": "xhigh",
+      "effortOrder": 50,
+      "coding": 35.3,
+      "codingCostPerTask": 3.914,
+      "intelligence": 42.9,
+      "costPerTask": 3.268
+    },
+    {
+      "family": "reflection-beam",
+      "effort": "default",
+      "effortOrder": 35,
+      "coding": 4.5,
+      "codingCostPerTask": 0.428,
+      "intelligence": 17.7,
+      "costPerTask": 0.284
+    },
+    {
+      "family": "solar-pro-4",
+      "effort": "default",
+      "effortOrder": 35,
+      "coding": 2.4,
+      "codingCostPerTask": 0.893,
+      "intelligence": 14.2,
+      "costPerTask": 0.956
+    },
+    {
+      "family": "step-5-preview",
+      "effort": "default",
+      "effortOrder": 35,
+      "coding": 20.5,
+      "codingCostPerTask": 3.336,
+      "intelligence": 28.5,
+      "costPerTask": 2.345
+    },
+    {
+      "family": "tencent-hy4",
+      "effort": "default",
+      "effortOrder": 35,
+      "coding": 33.8,
+      "codingCostPerTask": 1.486,
+      "intelligence": 34.6,
+      "costPerTask": 1.031
+    }
+  ]
+}

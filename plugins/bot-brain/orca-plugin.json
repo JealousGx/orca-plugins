@@ -1,0 +1,38 @@
+{
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "bot-brain",
+  "publisher": "spacefoon",
+  "name": "Bot Brain",
+  "version": "0.2.0",
+  "description": "Inspect model and effort routing, budget ledger, and cognitive activity per employee.",
+  "engines": {
+    "orca": ">=1.4.246"
+  },
+  "pluginApi": 1,
+  "main": "plugin/worker.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "brain",
+        "title": "Bot Brain",
+        "icon": "bot",
+        "entry": "plugin/panel.html"
+      }
+    ],
+    "settings": [
+      {
+        "key": "configPath",
+        "title": "Brain configuration path",
+        "description": "Absolute path to operator-owned runtime.local.json. Use an absolute statePath inside the configuration.",
+        "type": "string",
+        "default": ""
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "settings:own"
+    }
+  ]
+}

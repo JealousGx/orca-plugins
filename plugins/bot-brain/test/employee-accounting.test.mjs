@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {Store} from '../src/store.mjs';
+import {launch} from '../src/runtime.mjs';
+const limits={micros:100,calls:10,taskCalls:3,messagesPerTask:2,employeeCallsById:{alice:1}};
+const profile={employeeId:'legacy',employees:['alice','bob'],allowedFunctions:['research'],functions:{research:['m']}};
+const registry=[{id:'m',agent:'codex',modelId:'verified',hostVerified:true,available:true,quota:10,costMicros:1,capabilities:['research'],strength:1,contextTokens:1000}];
+const task={id:'task_1',function:'research',minStrength:1,contextTokens:100};
+test('employee allowlist and individual budget govern reservations',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'employee-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const store=new Store(join(dir,'ledger'),limits);let calls=0;
+ const runner=async args=>{calls++;return args[0]==='status'?{}:{dispatchId:'d',launch:{effective:{model:'verified'}}};};
+ const run=(task,profileOverride=profile)=>launch({task,profile:profileOverride,registry,store,live:true,runner});
+ const a=await run({...task,employeeId:'alice'});assert.equal(a.employeeId,'alice');assert.equal(store.snapshot().records[0].employeeId,'alice');
+ assert.equal((await run({...task,id:'task_2',employeeId:'alice'})).reason,'budget');
+ assert.equal((await run({...task,id:'task_3',employeeId:'bob'})).employeeId,'bob');
+ assert.equal((await run({...task,id:'task_4'})).employeeId,'legacy');
+ const before=calls;
+ for(const id of ['mallory','__proto__','constructor','prototype'])await assert.rejects(run({...task,id:'task_5',employeeId:id}),/employeeId/);
+ await assert.rejects(run({...task,id:'task_5',employeeId:'alice'},{...profile,employees:undefined}),/allowlist/);assert.equal(calls,before);
+ assert.throws(()=>store.reserve({id:'extra',taskId:'task_6',modelId:'m',employeeId:'alice',micros:1,quota:10}),/exhausted/);
+ assert.throws(()=>new Store(join(dir,'bad'),{...limits,employeeCallsById:JSON.parse('{"__proto__":1}')}),/employee allocation/);
+});

@@ -1,0 +1,15 @@
+{
+  "id": "task_REPLACE",
+  "function": "research",
+  "minStrength": 1,
+  "contextTokens": 500,
+  "localOnly": false,
+  "cloudDecisionAllowed": false,
+  "publicSummary": "",
+  "workload": "exploration",
+  "scope": "small",
+  "reasoning": "moderate",
+  "exploration": "broad",
+  "risk": "low",
+  "allowExploration": false
+}

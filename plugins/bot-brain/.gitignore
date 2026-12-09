@@ -1,0 +1,4 @@
+.brain-state/
+config/*.local.json
+.env
+node_modules/

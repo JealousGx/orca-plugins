@@ -1,0 +1,624 @@
+{
+  "version": 1,
+  "employeeId": "engineer-01",
+  "employees": [
+    "engineer-01"
+  ],
+  "identityRefs": {
+    "soul": "SOUL.md",
+    "memory": "MEMORY.md",
+    "authority": "AUTHORITY.yaml"
+  },
+  "allowedFunctions": [
+    "research",
+    "coding",
+    "planning",
+    "verification",
+    "classification",
+    "compression",
+    "memory",
+    "communication"
+  ],
+  "minConfidence": 0.85,
+  "functions": {
+    "research": [
+      "terra-medium",
+      "haiku-medium",
+      "sol-low",
+      "sonnet-medium",
+      "luna-low",
+      "haiku-low",
+      "terra-low",
+      "sol-medium",
+      "opus-5.5-low",
+      "opus-5.5-medium",
+      "sol-high",
+      "sonnet-high",
+      "astra-low",
+      "hydrogen-low",
+      "hydrogen-medium",
+      "neon-medium",
+      "hydrogen-high",
+      "neon-high",
+      "luna-high",
+      "luna-xhigh",
+      "luna-max",
+      "haiku-xhigh",
+      "haiku-max",
+      "sonnet-low"
+    ],
+    "coding": [
+      "terra-medium",
+      "sonnet-medium",
+      "sol-low",
+      "haiku-high",
+      "terra-low",
+      "haiku-medium",
+      "terra-high",
+      "sonnet-high",
+      "opus-5.5-low",
+      "opus-5.5-medium",
+      "sol-high",
+      "sol-medium",
+      "opus-5.5-high",
+      "astra-low",
+      "fable-5.2-low",
+      "sol-xhigh",
+      "hydrogen-low",
+      "hydrogen-medium",
+      "hydrogen-high",
+      "neon-high",
+      "hydrogen-xhigh",
+      "neon-xhigh",
+      "terra-xhigh",
+      "terra-max",
+      "luna-xhigh",
+      "luna-max",
+      "haiku-xhigh",
+      "haiku-max",
+      "sonnet-low",
+      "sonnet-xhigh",
+      "sonnet-max",
+      "opus-5.5-xhigh",
+      "opus-5.5-max",
+      "sol-max",
+      "astra-medium",
+      "fable-5.2-medium",
+      "astra-high",
+      "fable-5.2-high",
+      "astra-xhigh",
+      "fable-5.2-xhigh",
+      "astra-max",
+      "fable-5.2-max"
+    ],
+    "planning": [
+      "sol-medium",
+      "opus-5.5-medium",
+      "sol-high",
+      "sonnet-high",
+      "sol-low",
+      "opus-5.5-low",
+      "terra-medium",
+      "sonnet-medium",
+      "opus-5.5-high",
+      "sol-xhigh",
+      "astra-low",
+      "fable-5.2-low",
+      "neon-low",
+      "hydrogen-medium",
+      "neon-medium",
+      "hydrogen-high",
+      "neon-high",
+      "neon-xhigh",
+      "sonnet-low",
+      "sonnet-xhigh",
+      "sonnet-max",
+      "opus-5.5-xhigh",
+      "opus-5.5-max",
+      "sol-max",
+      "astra-medium",
+      "fable-5.2-medium",
+      "astra-high",
+      "fable-5.2-high",
+      "astra-xhigh",
+      "fable-5.2-xhigh",
+      "astra-max",
+      "fable-5.2-max"
+    ],
+    "verification": [
+      "terra-medium",
+      "sonnet-medium",
+      "sol-low",
+      "haiku-high",
+      "opus-5.5-low",
+      "opus-5.5-medium",
+      "sol-high",
+      "sonnet-high",
+      "opus-5.5-high",
+      "sol-xhigh",
+      "astra-low",
+      "hydrogen-medium",
+      "neon-high",
+      "neon-xhigh",
+      "terra-xhigh",
+      "terra-max",
+      "haiku-xhigh",
+      "haiku-max",
+      "sonnet-xhigh",
+      "sonnet-max",
+      "opus-5.5-xhigh",
+      "opus-5.5-max",
+      "sol-max",
+      "astra-medium",
+      "fable-5.2-medium",
+      "astra-high",
+      "fable-5.2-high",
+      "astra-xhigh",
+      "fable-5.2-xhigh",
+      "astra-max",
+      "fable-5.2-max"
+    ],
+    "classification": [
+      "local",
+      "luna-low",
+      "haiku-low",
+      "hydrogen-low",
+      "luna-medium",
+      "haiku-medium"
+    ],
+    "compression": [
+      "local",
+      "luna-low",
+      "haiku-low",
+      "hydrogen-low",
+      "luna-medium",
+      "haiku-medium"
+    ],
+    "memory": [
+      "local",
+      "luna-low",
+      "haiku-low",
+      "luna-medium",
+      "haiku-medium",
+      "hydrogen-low",
+      "luna-high"
+    ],
+    "communication": [
+      "local",
+      "luna-low",
+      "haiku-low",
+      "luna-medium",
+      "haiku-medium",
+      "hydrogen-low",
+      "luna-high"
+    ]
+  },
+  "limits": {
+    "callsPerTask": 12,
+    "messagesPerTask": 10,
+    "premiumExchanges": 2
+  },
+  "notes": "Initial preferences and strength/cost values are synthetic operator priors, not measured rankings. Learning updates ranking only, never authority or budgets. Extra effort aliases are disabled pending host verification.",
+  "workloads": {
+    "research": {
+      "lookup": [
+        [
+          "luna-low",
+          "haiku-low",
+          "hydrogen-low"
+        ],
+        [
+          "terra-low",
+          "haiku-medium"
+        ],
+        [
+          "luna-high"
+        ]
+      ],
+      "exploration": [
+        [
+          "terra-medium",
+          "haiku-medium",
+          "hydrogen-medium"
+        ],
+        [
+          "sol-low"
+        ],
+        [
+          "luna-high",
+          "luna-xhigh",
+          "luna-max",
+          "haiku-xhigh",
+          "haiku-max"
+        ]
+      ],
+      "synthesis": [
+        [
+          "sol-medium",
+          "neon-medium"
+        ],
+        [
+          "sol-high",
+          "hydrogen-high"
+        ],
+        [
+          "opus-5.5-low"
+        ],
+        [
+          "opus-5.5-medium",
+          "astra-low"
+        ]
+      ],
+      "long_context": [
+        [
+          "neon-medium"
+        ],
+        [
+          "hydrogen-high",
+          "neon-high"
+        ]
+      ]
+    },
+    "coding": {
+      "tiny": [
+        [
+          "terra-low",
+          "haiku-high",
+          "hydrogen-low"
+        ],
+        [
+          "terra-medium",
+          "haiku-xhigh"
+        ],
+        [
+          "sol-medium",
+          "opus-5.5-low"
+        ]
+      ],
+      "routine": [
+        [
+          "terra-medium",
+          "haiku-xhigh",
+          "hydrogen-medium"
+        ],
+        [
+          "sol-medium",
+          "opus-5.5-low"
+        ],
+        [
+          "terra-high",
+          "hydrogen-high"
+        ]
+      ],
+      "bulk": [
+        [
+          "terra-medium",
+          "haiku-xhigh",
+          "hydrogen-medium"
+        ],
+        [
+          "sol-medium",
+          "opus-5.5-low"
+        ],
+        [
+          "terra-high",
+          "hydrogen-high"
+        ]
+      ],
+      "complex": [
+        [
+          "opus-5.5-low",
+          "sol-medium",
+          "neon-high"
+        ],
+        [
+          "sol-high",
+          "opus-5.5-high"
+        ],
+        [
+          "opus-5.5-xhigh",
+          "sol-xhigh",
+          "neon-xhigh"
+        ],
+        [
+          "astra-low",
+          "fable-5.2-low"
+        ]
+      ],
+      "debugging": [
+        [
+          "opus-5.5-low",
+          "sol-medium",
+          "neon-high"
+        ],
+        [
+          "sol-high",
+          "opus-5.5-high"
+        ],
+        [
+          "opus-5.5-xhigh",
+          "sol-xhigh",
+          "neon-xhigh"
+        ],
+        [
+          "astra-low",
+          "fable-5.2-low"
+        ]
+      ],
+      "rescue": [
+        [
+          "opus-5.5-low",
+          "sol-medium",
+          "neon-high"
+        ],
+        [
+          "sol-high",
+          "opus-5.5-high"
+        ],
+        [
+          "opus-5.5-xhigh",
+          "sol-xhigh",
+          "neon-xhigh"
+        ],
+        [
+          "astra-low",
+          "fable-5.2-low"
+        ]
+      ]
+    },
+    "planning": {
+      "routine": [
+        [
+          "sol-low",
+          "neon-low"
+        ],
+        [
+          "terra-medium",
+          "hydrogen-medium"
+        ]
+      ],
+      "alternatives": [
+        [
+          "sol-medium",
+          "neon-medium"
+        ],
+        [
+          "sol-high",
+          "hydrogen-high"
+        ],
+        [
+          "opus-5.5-low"
+        ],
+        [
+          "opus-5.5-medium",
+          "astra-low"
+        ]
+      ],
+      "architecture": [
+        [
+          "opus-5.5-low"
+        ],
+        [
+          "sol-high",
+          "neon-high"
+        ],
+        [
+          "neon-medium"
+        ],
+        [
+          "opus-5.5-medium",
+          "astra-low"
+        ],
+        [
+          "opus-5.5-high",
+          "sol-xhigh",
+          "opus-5.5-xhigh",
+          "opus-5.5-max",
+          "sol-max"
+        ]
+      ],
+      "judgment": [
+        [
+          "opus-5.5-low"
+        ],
+        [
+          "sol-high",
+          "neon-high"
+        ],
+        [
+          "neon-medium"
+        ],
+        [
+          "astra-low",
+          "fable-5.2-low",
+          "opus-5.5-medium"
+        ],
+        [
+          "neon-xhigh",
+          "opus-5.5-xhigh",
+          "opus-5.5-max",
+          "sol-max",
+          "astra-medium",
+          "fable-5.2-medium",
+          "astra-high",
+          "fable-5.2-high",
+          "astra-xhigh",
+          "fable-5.2-xhigh",
+          "astra-max",
+          "fable-5.2-max"
+        ]
+      ]
+    },
+    "verification": {
+      "routine": [
+        [
+          "terra-medium",
+          "hydrogen-medium"
+        ],
+        [
+          "sol-low",
+          "haiku-high"
+        ],
+        [
+          "haiku-xhigh",
+          "haiku-max"
+        ]
+      ],
+      "critical": [
+        [
+          "opus-5.5-low"
+        ],
+        [
+          "sol-high",
+          "neon-high"
+        ],
+        [
+          "opus-5.5-medium",
+          "astra-low"
+        ],
+        [
+          "opus-5.5-high",
+          "sol-xhigh",
+          "neon-xhigh",
+          "terra-xhigh",
+          "terra-max",
+          "opus-5.5-xhigh",
+          "opus-5.5-max",
+          "sol-max",
+          "astra-medium",
+          "fable-5.2-medium",
+          "astra-high",
+          "fable-5.2-high",
+          "astra-xhigh",
+          "fable-5.2-xhigh",
+          "astra-max",
+          "fable-5.2-max"
+        ]
+      ]
+    },
+    "classification": {
+      "routine": [
+        [
+          "local"
+        ],
+        [
+          "luna-low"
+        ],
+        [
+          "luna-medium"
+        ],
+        [
+          "haiku-low",
+          "hydrogen-low"
+        ],
+        [
+          "haiku-medium"
+        ]
+      ]
+    },
+    "compression": {
+      "routine": [
+        [
+          "local"
+        ],
+        [
+          "luna-low"
+        ],
+        [
+          "luna-medium"
+        ],
+        [
+          "haiku-low",
+          "hydrogen-low"
+        ],
+        [
+          "haiku-medium"
+        ]
+      ]
+    },
+    "memory": {
+      "routine": [
+        [
+          "local"
+        ],
+        [
+          "luna-low"
+        ],
+        [
+          "luna-medium"
+        ],
+        [
+          "haiku-low",
+          "hydrogen-low"
+        ],
+        [
+          "haiku-medium"
+        ]
+      ]
+    },
+    "communication": {
+      "routine": [
+        [
+          "local"
+        ],
+        [
+          "luna-low"
+        ],
+        [
+          "luna-medium"
+        ],
+        [
+          "haiku-low",
+          "hydrogen-low"
+        ],
+        [
+          "haiku-medium"
+        ]
+      ]
+    }
+  },
+  "defaultWorkloads": {
+    "research": "exploration",
+    "coding": "routine",
+    "planning": "alternatives",
+    "verification": "routine",
+    "classification": "routine",
+    "compression": "routine",
+    "memory": "routine",
+    "communication": "routine"
+  },
+  "providerPreference": "auto",
+  "localDetection": true,
+  "learning": {
+    "enabled": true,
+    "priorSamples": 4,
+    "priorSuccess": 0.7,
+    "priorOrderWeight": 0.04,
+    "costWeight": 0.12,
+    "timeWeight": 0.12,
+    "capacityWeight": 0.1,
+    "quotaWeight": 0.1,
+    "costScaleMicros": 100000,
+    "timeScaleMs": 300000,
+    "explorationEnabled": true,
+    "exploreEvery": 10
+  },
+  "providerCapacity": {},
+  "capacityReserve": {
+    "codex": 0.2,
+    "claude": 0.1,
+    "antigravity": 0.1
+  },
+  "liveCapacity": true,
+  "unknownCapacity": 0.25,
+  "premiumWorkloads": {
+    "coding": [
+      "tiny",
+      "routine",
+      "bulk",
+      "complex",
+      "debugging",
+      "rescue"
+    ]
+  }
+}

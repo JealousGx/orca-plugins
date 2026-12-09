@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {Store} from '../src/store.mjs';
+import {contextPacket,compressContext} from '../src/context.mjs';
+const msg={hash:'h1',taskId:'task_1',sender:'a',recipient:'b',objective:'x',findings:'long report',decisions:['do not merge'],evidence:['file:line']};
+test('recipient and task scoped packet',()=>{const x=contextPacket([msg,{...msg,recipient:'c'},{...msg,taskId:'task_2'}],'b','task_1');assert.equal(x.messages.length,1);assert.deepEqual(x.originalHashes,['h1']);});
+test('local compression cache and exact critical fields',async t=>{const dir=mkdtempSync(join(tmpdir(),'brain-context-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));const store=new Store(join(dir,'ledger'),{micros:100,calls:5,taskCalls:5,messagesPerTask:5});const packet=contextPacket([msg],'b','task_1');const config={enabled:true,endpoint:'http://127.0.0.1:1234/v1/chat/completions',model:'local',costMicros:0,quota:3};let calls=0;const fetcher=async()=>{calls++;return {ok:true,json:async()=>({choices:[{message:{content:'Short report'}}]})};};const a=await compressContext({store,packet,config,fetcher});const b=await compressContext({store,packet,config,fetcher});assert.deepEqual(a,b);assert.equal(calls,1);assert.deepEqual(a.critical[0].decisions,['do not merge']);assert.deepEqual(a.critical[0].evidence,['file:line']);await assert.rejects(compressContext({store,packet,config:{...config,endpoint:'https://example.org/v1/chat/completions'},fetcher}));});
