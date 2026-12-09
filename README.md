@@ -2,6 +2,8 @@
 
 Plugins for [Orca](https://orca.dev), each in its own folder under `plugins/`.
 
+![Company HQ dashboard](plugins/company-hq/docs/cover.png)
+
 | Plugin | What it does | Docs |
 |---|---|---|
 | [Company HQ](plugins/company-hq) | Run a company of Orca bots: a dashboard, decisions inbox, work tracker, projects, memory, personnel register and signed mandates, with Bot Brain as the model and effort routing engine inside. | [README](plugins/company-hq/README.md) · [Running a company](plugins/company-hq/docs/COMPANY.md) · [Runtime reference](plugins/company-hq/docs/RUNTIME.md) |

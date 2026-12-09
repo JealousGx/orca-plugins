@@ -1,5 +1,7 @@
 # Company HQ
 
+![Company HQ dashboard](docs/cover.png)
+
 Company HQ runs a company of Orca bots: a dashboard, a decisions inbox, a work tracker, projects, shared memory, a personnel register and signed mandates. Bot Brain is the model and effort routing engine inside it.
 
 An Orca plugin and CLI for running bots as a team: it picks the model and effort for each job, keeps a budget ledger, and shows per-employee activity. It adds two panels to Orca's sidebar: **Bot Brain** (routing and ledger) and **Company HQ** (a control panel for a company of bots).
