@@ -290,7 +290,7 @@ The first write imports existing facts and opens a private SQLite store at `~/.o
 For the first use on a machine, run the following from a bot's own Home Chat. It lists the existing memory read-only. The bot's first `memory add` with an accepted fact initializes its database automatically.
 
 ```sh
-node /absolute/path/to/orca-plugins/plugins/bot-brain/src/cli.mjs memory find
+node /absolute/path/to/orca-plugins/plugins/company-hq/src/cli.mjs memory find
 ```
 
 ## Shared memory
@@ -298,7 +298,7 @@ node /absolute/path/to/orca-plugins/plugins/bot-brain/src/cli.mjs memory find
 `--project` or `--company` after `add`, `find` or `forget` picks a shared level. Without a flag, `add` and `forget` work on the bot's own memory only.
 
 ```sh
-cli=/absolute/path/to/orca-plugins/plugins/bot-brain/src/cli.mjs
+cli=/absolute/path/to/orca-plugins/plugins/company-hq/src/cli.mjs
 node $cli memory add --project --repo /path/to/checkout "Release builds need Node 22."
 node $cli memory add --company "Invoices go out on the first of the month."
 node $cli memory find "invoice"                       # bot, current project and company
@@ -350,7 +350,7 @@ node $cli work list --link https://github.com/org/repo/issues/12
 `projects` keeps one list of the company's projects for every bot. Each row has the project, its repository path, manager, priority and state. The list is stored in `~/.orca/bot-brain/company.db`, beside company memory, so any bot or worker can read it.
 
 ```sh
-cli=/absolute/path/to/orca-plugins/plugins/bot-brain/src/cli.mjs
+cli=/absolute/path/to/orca-plugins/plugins/company-hq/src/cli.mjs
 node $cli projects list
 node $cli projects add example-app --repo /absolute/path/to/example-app --manager "Example PM" --priority top --state "Waiting on owner"
 node $cli projects update example-app --state "Shipped" --manager ""
@@ -377,7 +377,7 @@ node $cli projects seed /absolute/path/to/projects.md
 `port` gives each workspace its own dev server port. The port is `base + number`, where `number` belongs to that workspace while its folder exists. Use Node 22.13+. It takes no Bot Brain config, prints only the port, and needs no bot selector.
 
 ```sh
-port=$(node /absolute/path/to/orca-plugins/plugins/bot-brain/src/cli.mjs port 3000 "$(git rev-parse --show-toplevel)") && PORT="$port" npm run dev
+port=$(node /absolute/path/to/orca-plugins/plugins/company-hq/src/cli.mjs port 3000 "$(git rev-parse --show-toplevel)") && PORT="$port" npm run dev
 ```
 
 Ask with the workspace root, so every server started from that workspace uses the same path. Pass the port the way your server takes one: the `PORT` variable for servers that read it, or a flag such as Vite's, `npm run dev -- --port "$port"`. If the command exits with an error, do not start the server; report the error.
@@ -386,7 +386,7 @@ Ask with the workspace root, so every server started from that workspace uses th
 - Folders that exist at the same time never share a number, even when calls arrive together. The registry is one SQLite file, and its writes are serialized.
 - Numbers run from 1 to 99. A 100th live workspace is refused until one of the others is gone.
 - Each successful call first removes registry entries whose folder no longer exists, and their numbers become free for new folders. A folder that exists but cannot be checked, such as one behind a permission error, keeps its number until it can be checked again.
-- The registry is `~/.orca/bot-brain/ports.db`, shared by every Bot Brain checkout that runs under this user account on this machine. Ports are not coordinated across machines.
+- The registry is `~/.orca/bot-brain/ports.db`, shared by every Company HQ checkout that runs under this user account on this machine. Ports are not coordinated across machines.
 
 Give each server in a workspace its own base, and keep bases at least 100 apart, such as 3000 for the web app and 4000 for an API. Bases closer than 100 can give two different workspaces the same port. The base must be from 1024 to 65436, so `base + 99` is still a valid port.
 

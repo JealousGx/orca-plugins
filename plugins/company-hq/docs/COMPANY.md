@@ -9,8 +9,8 @@ You can stop at any step. Steps 1–4 give you working executive bots. Step 5 (t
 | Part | What it owns |
 |---|---|
 | **Orca** | The bots, their chats, workers, worktrees and messages. |
-| **Bot Brain** (this plugin) | Which model and effort each worker gets, call and spend limits, the ledger, projects, shared memory, the work tracker, the decisions inbox and Company HQ. |
-| **Personnel register and mandates** (optional) | Who may order whom: the personnel register and owner-signed manager mandates, built into Bot Brain. See [ORG_AND_MANDATES.md](ORG_AND_MANDATES.md). |
+| **Company HQ** (this plugin, with Bot Brain as its routing engine) | Which model and effort each worker gets, call and spend limits, the ledger, projects, shared memory, the work tracker, the decisions inbox and Company HQ. |
+| **Personnel register and mandates** (optional) | Who may order whom: the personnel register and owner-signed manager mandates, built into Company HQ. See [ORG_AND_MANDATES.md](ORG_AND_MANDATES.md). |
 | **You** | Goals, approvals, money, publishing and anything that cannot be undone. |
 
 The example org:
@@ -29,7 +29,7 @@ Owner
 
 Executives are permanent Orca bots. Workers are not: an executive starts one per job, in its own worktree, on the model Bot Brain picks, then checks and records the result.
 
-## 1. Set up Bot Brain
+## 1. Set up Company HQ
 
 Follow the plugin's [setup](../README.md#set-up) first: copy `config/runtime.example.json` to `config/runtime.local.json`, set an absolute `statePath`, run `discover`, and point the plugin's `configPath` setting at the file.
 

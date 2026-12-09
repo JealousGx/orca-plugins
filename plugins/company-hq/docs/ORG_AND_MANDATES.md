@@ -1,6 +1,6 @@
 # Personnel register and mandates
 
-Bot Brain has its own small implementation of two things the company uses: the personnel register and owner-signed mandates. It is independent of Orca Corp (written from a description of the file formats, not from Corp's code) and reads and writes the same files, so existing data keeps working. Orca Corp is no longer required for these.
+Company HQ has its own small implementation of two things the company uses: the personnel register and owner-signed mandates. It is independent of Orca Corp (written from a description of the file formats, not from Corp's code) and reads and writes the same files, so existing data keeps working. Orca Corp is no longer required for these.
 
 ## What they are
 

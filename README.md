@@ -4,7 +4,7 @@ Plugins for [Orca](https://orca.dev), each in its own folder under `plugins/`.
 
 | Plugin | What it does | Docs |
 |---|---|---|
-| [Bot Brain](plugins/bot-brain) | Run bots as a company: model and effort routing, budgets, a decisions inbox, and **Company HQ**, a command center in Orca's sidebar. | [README](plugins/bot-brain/README.md) · [Running a company](plugins/bot-brain/docs/COMPANY.md) · [Runtime reference](plugins/bot-brain/docs/RUNTIME.md) |
+| [Company HQ](plugins/company-hq) | Run a company of Orca bots: a dashboard, decisions inbox, work tracker, projects, memory, personnel register and signed mandates, with Bot Brain as the model and effort routing engine inside. | [README](plugins/company-hq/README.md) · [Running a company](plugins/company-hq/docs/COMPANY.md) · [Runtime reference](plugins/company-hq/docs/RUNTIME.md) |
 
 ## Install
 
@@ -17,7 +17,7 @@ orca plugin catalog add JealousGx/orca-plugins
 Orca asks you to approve the catalog and prints a fingerprint to pass with `--approve`. Then install any plugin by its ID:
 
 ```sh
-orca plugin install jealousgx.bot-brain
+orca plugin install jealousgx.company-hq
 ```
 
 Plugins that run code ask for approval too. Read the code before you approve. `orca plugin update --all` moves you to the newest release listed here.
@@ -38,11 +38,11 @@ orca plugin dev load plugins/<name>        # run a plugin from your clone
 orca plugin validate plugins/<name>
 ```
 
-To release a plugin: bump `version` in its `orca-plugin.json`, commit, run `orca plugin release-entry plugins/<name>`, add the printed entry to the top of that plugin's `releases` in `orca-catalog.json`, and commit. Tag the plugin's release commit `<name>-v<version>`, for example `bot-brain-v0.3.0`, since tags are shared by every plugin in the repository.
+To release a plugin: bump `version` in its `orca-plugin.json`, commit, run `orca plugin release-entry plugins/<name>`, add the printed entry to the top of that plugin's `releases` in `orca-catalog.json`, and commit. Tag the plugin's release commit `<name>-v<version>`, for example `company-hq-v0.4.0`, since tags are shared by every plugin in the repository.
 
 ## Credits
 
-Bot Brain was created by [SpaceFoon](https://github.com/SpaceFoon) and is used here under the MIT License; see [its LICENSE](plugins/bot-brain/LICENSE) and [changes in this copy](plugins/bot-brain/README.md#changes-in-this-copy).
+Company HQ is based on Bot Brain, created by [SpaceFoon](https://github.com/SpaceFoon) and used here under the MIT License; see [its LICENSE](plugins/company-hq/LICENSE) and [changes in this copy](plugins/company-hq/README.md#changes-in-this-copy).
 
 ## License
 

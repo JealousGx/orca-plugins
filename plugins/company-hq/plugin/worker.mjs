@@ -8,9 +8,9 @@ import {hqActions} from '../src/hq.mjs';
 async function configPathOf(orca){
   // Empty setting: use this checkout's config/runtime.local.json.
   const path=(await orca.settings.get('configPath'))||defaultConfig;
-  if(typeof path!=='string'||!isAbsolute(path))return {error:'Set an absolute configPath in Bot Brain plugin settings.'};
+  if(typeof path!=='string'||!isAbsolute(path))return {error:'Set an absolute configPath in Company HQ plugin settings.'};
   // First run: no configuration yet. Say how to set it up instead of showing a file error.
-  if(!existsSync(path))return {error:'Not set up yet. Copy config/runtime.example.json to an absolute path, edit it, and set that path as "Brain configuration path" in Bot Brain plugin settings.'};
+  if(!existsSync(path))return {error:'Not set up yet. Copy config/runtime.example.json to an absolute path, edit it, and set that path as "Brain configuration path" in Company HQ plugin settings.'};
   return {path};
 }
 export default function activate(orca) {

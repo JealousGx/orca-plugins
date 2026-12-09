@@ -1,8 +1,10 @@
-# Bot Brain
+# Company HQ
+
+Company HQ runs a company of Orca bots: a dashboard, a decisions inbox, a work tracker, projects, shared memory, a personnel register and signed mandates. Bot Brain is the model and effort routing engine inside it.
 
 An Orca plugin and CLI for running bots as a team: it picks the model and effort for each job, keeps a budget ledger, and shows per-employee activity. It adds two panels to Orca's sidebar: **Bot Brain** (routing and ledger) and **Company HQ** (a control panel for a company of bots).
 
-> **Credits.** Bot Brain was created by [SpaceFoon](https://github.com/SpaceFoon) and released under the MIT License. This copy is maintained by [JealousGx](https://github.com/JealousGx) and adds provider discovery, routing to any Orca provider, Company HQ and the decisions inbox. See [LICENSE](LICENSE) and [what changed](#changes-in-this-copy).
+> **Credits.** Company HQ is based on Bot Brain by [SpaceFoon](https://github.com/SpaceFoon) (MIT License). Bot Brain was created by SpaceFoon and released under the MIT License. This copy is maintained by [JealousGx](https://github.com/JealousGx) and adds provider discovery, routing to any Orca provider, Company HQ and the decisions inbox. See [LICENSE](LICENSE) and [what changed](#changes-in-this-copy).
 
 ## Install
 
@@ -10,19 +12,19 @@ Add this repository's catalog to Orca once, then install the plugin:
 
 ```sh
 orca plugin catalog add JealousGx/orca-plugins
-orca plugin install jealousgx.bot-brain
+orca plugin install jealousgx.company-hq
 ```
 
 The plugin runs its own code on your machine with your user account's access. Orca will ask you to approve it first, and prints a fingerprint to pass with `--approve`. Read the code before you approve.
 
-To work on it from a clone instead: `orca plugin dev load plugins/bot-brain` (Orca asks for approval the same way).
+To work on it from a clone instead: `orca plugin dev load plugins/company-hq` (Orca asks for approval the same way).
 
 ## Set up
 
 1. Node 20+ is needed for the CLI. Run `npm test` in a clone to check it.
 2. Copy `config/runtime.example.json` to `config/runtime.local.json` (git ignores it).
 3. Set an absolute ledger `statePath`, then fill the placeholder model IDs from your Orca install: `node src/cli.mjs discover config/runtime.local.json` shows the changes and `--write` saves them ([discovery](docs/RUNTIME.md#discovery-discover)).
-4. In Bot Brain plugin settings, enter the absolute path to that file as `configPath`.
+4. In Company HQ plugin settings, enter the absolute path to that file as `configPath`.
 5. Open Bot Brain in the sidebar and refresh.
 6. To run bots as a company (executives, roles, decisions, Company HQ), follow the [company guide](docs/COMPANY.md).
 
@@ -41,7 +43,7 @@ Start each workspace's dev server on a port from `port <base> <workspace root>`,
 - Routing scores are a cold-start guess, not a ranking. Benchmark data in `data/` is a snapshot from slopalytics.com. Benchmarks need a tasks file you provide with `--tasks <file>` (see `benchmarks/tasks.example.json`).
 - No credentials are stored in Git. Keep your local config and ledger private.
 - Prepaid credit is an operator-entered estimate, not a provider balance lookup or a hard billing cap. See [cash tracking](docs/RUNTIME.md#prepaid-api-credit-cash).
-- Bot Brain (and Orca Corp, if you use it) are local control-plane components today; multi-host execution and enforced credential/authority isolation remain separate work.
+- Company HQ (and Orca Corp, if you use it) are local control-plane components today; multi-host execution and enforced credential/authority isolation remain separate work.
 
 ## How it works
 

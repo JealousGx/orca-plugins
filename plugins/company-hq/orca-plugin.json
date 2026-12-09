@@ -1,10 +1,10 @@
 {
   "manifestVersion": 2,
   "execution": "trusted-worker",
-  "id": "bot-brain",
-  "name": "Bot Brain",
-  "version": "0.3.0",
-  "description": "Company HQ, a command center for a company of bots, plus model and effort routing, budget ledger, and cognitive activity per employee.",
+  "id": "company-hq",
+  "name": "Company HQ",
+  "version": "0.4.0",
+  "description": "Company HQ runs a company of Orca bots: a dashboard, decisions inbox, work tracker, projects, memory, personnel register and signed mandates, with Bot Brain as the model and effort routing engine inside.",
   "engines": {
     "orca": ">=1.4.291"
   },

@@ -12,7 +12,7 @@ const h = (tag, props, ...kids) => {
   return e;
 };
 const call = async (name, input = {}) => {
-  if (!window.orca?.plugin?.request) throw Error('Open HQ inside Orca: it runs as a Bot Brain panel.');
+  if (!window.orca?.plugin?.request) throw Error('Open HQ inside Orca: it runs as a Company HQ panel.');
   const r = await window.orca.plugin.request(name, input, {timeoutMs: 60000});
   if (!r?.ok) throw Error(r?.error ?? 'No answer from the plugin');
   return r.value;

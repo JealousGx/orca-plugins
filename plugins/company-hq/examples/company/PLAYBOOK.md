@@ -19,8 +19,8 @@ The CEO directs the COO, CTO, CMO, CSO, CFO and Chief of Staff. Nobody directs t
 ## Paths
 
 ```sh
-BRAIN=/absolute/path/to/orca-plugins/plugins/bot-brain/src/cli.mjs
-CFG=/absolute/path/to/orca-plugins/plugins/bot-brain/config/runtime.local.json
+BRAIN=/absolute/path/to/orca-plugins/plugins/company-hq/src/cli.mjs
+CFG=/absolute/path/to/orca-plugins/plugins/company-hq/config/runtime.local.json
 ```
 
 ## Asking another executive

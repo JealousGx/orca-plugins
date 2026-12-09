@@ -5,14 +5,14 @@
   "owner": "JealousGx",
   "plugins": [
     {
-      "id": "jealousgx.bot-brain",
+      "id": "jealousgx.company-hq",
       "source": {
         "kind": "git",
         "url": "https://github.com/JealousGx/orca-plugins.git",
         "ref": "main",
-        "path": "plugins/bot-brain"
+        "path": "plugins/company-hq"
       },
-      "description": "Run bots as a company: model and effort routing, budgets, a decisions inbox and Company HQ, a command center in Orca's sidebar.",
+      "description": "Company HQ runs a company of Orca bots: a dashboard, decisions inbox, work tracker, projects, memory, personnel register and signed mandates, with Bot Brain as the model and effort routing engine inside.",
       "categories": [
         "productivity"
       ],
