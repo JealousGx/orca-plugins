@@ -11,6 +11,7 @@ import {workCommand} from './work.mjs';
 import {projectsCommand} from './projects.mjs';
 import {portCommand} from './ports.mjs';
 import {readCapacity,windowHeadroom} from './capacity.mjs';
+import {providersOf,usageProvidersOf} from './providers.mjs';
 import {withAntigravityUsage,recordExhausted,quotaStatus,quotaError} from './quota.mjs';
 import {localModelStatus,applyLocalAvailability} from './local.mjs';
 import {failover} from './failover.mjs';
@@ -56,7 +57,7 @@ async function main() {
  if(command==='port') return portCommand(args);
  const config=read(configPath);
  validateCorpAdmission(config.corpAdmission);
- const store=new Store(config.statePath,config.limits);
+ const store=new Store(config.statePath,config.limits,{providers:providersOf(config.registry)});
  let result;
  // The profile with the pin for this pick: `names` say who it is for, and Orca says who is calling.
  // A pinned bot must never be mistaken for another, so a caller nobody can name is refused.
@@ -79,16 +80,16 @@ async function main() {
  const liveRouting=async profile=>{
    let capacity=null,rateLimits;
    const excluded=profile.excludedProviders;
-   if(excluded!==undefined&&(!Array.isArray(excluded)||excluded.some(p=>!['codex','claude','antigravity'].includes(p))))throw Error('Invalid excluded providers');
+   if(excluded!==undefined&&(!Array.isArray(excluded)||excluded.some(p=>!providersOf(config.registry).includes(p))))throw Error('Invalid excluded providers');
    profile={...profile,excludedProviders:[...new Set([...(excluded??[]),...Object.entries(profile.providerCapacity??{}).filter(([,v])=>v===0).map(([p])=>p)])]};
    if(profile.liveCapacity!==false){
      capacity=await readCapacity(async()=>{
        const accounts=await readAccounts();
        rateLimits=accounts?.result?.rateLimits;
        return accounts;
-     },profile);
+     },profile,config.registry);
      const {error,resets,...values}=capacity;
-     profile={...profile,providerCapacity:values,providerResets:resets,providerWindows:windowHeadroom(rateLimits)};
+     profile={...profile,providerCapacity:values,providerResets:resets,providerWindows:windowHeadroom(rateLimits,Date.now(),usageProvidersOf(config.registry,rateLimits))};
    }
    let registry=config.registry;
    if(config.profile.localDetection===true){
@@ -102,7 +103,7 @@ async function main() {
    const change=parseRoutingArgs([inputPath,...flags].filter(a=>a!==undefined));
    if(change.action==='show'){
      const live=await liveRouting(await pinnedProfile([change.owner]));
-     result={...routingView({profile:live.profile,registry:live.registry,state:store.snapshot(),limits:store.limits}),capacity:live.capacity,usage:usageView(live.rateLimits,live.capacity,live.profile.capacityReserve)};
+     result={...routingView({profile:live.profile,registry:live.registry,state:store.snapshot(),limits:store.limits}),capacity:live.capacity,usage:usageView(live.rateLimits,live.capacity,live.profile.capacityReserve,usageProvidersOf(live.registry,live.rateLimits))};
    }else{
      writeConfig(configPath,applyRoutingChange(config,change));
      result={status:'saved',change};
@@ -141,9 +142,9 @@ async function main() {
    const failed=store.snapshot().records.find(r=>r.dispatchId===failure?.dispatchId&&r.kind==='worker');
    let profile=await pinnedProfile([failure?.owner,failed?.pinnedBot,failed?.pickOwner,failed?.employeeId]);
    let rateLimits;
-   const capacity=await readCapacity(async()=>{const a=await orca(['account','list','--json']);rateLimits=a?.result?.rateLimits;return a;},profile);
+   const capacity=await readCapacity(async()=>{const a=await orca(['account','list','--json']);rateLimits=a?.result?.rateLimits;return a;},profile,config.registry);
    const {error,resets,...values}=capacity;
-   profile={...profile,providerCapacity:values,providerResets:resets,providerWindows:windowHeadroom(rateLimits)};
+   profile={...profile,providerCapacity:values,providerResets:resets,providerWindows:windowHeadroom(rateLimits,Date.now(),usageProvidersOf(config.registry,rateLimits))};
    result=await failover({failure,profile,registry:config.registry,budget:{micros:config.limits.micros-store.snapshot().spent,calls:Math.max(1,config.limits.calls-store.snapshot().calls)},store});
    console.log(result.command);
  } else if(command==='doctor') {

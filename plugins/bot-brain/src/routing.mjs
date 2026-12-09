@@ -4,6 +4,7 @@ import {copyFileSync,existsSync,renameSync,writeFileSync} from 'node:fs';
 import {candidateTiers,modelBlock,isHostVerified,ownerChoice} from './brain.mjs';
 import {plan} from './runtime.mjs';
 import {quotaBlock} from './quota.mjs';
+import {USAGE_PROVIDERS} from './providers.mjs';
 
 const premiumReason=(profile,fn,workload)=>Array.isArray(profile.premiumWorkloads?.[fn])&&profile.premiumWorkloads[fn].includes(workload)?'premium workload':null;
 
@@ -87,9 +88,9 @@ function turnOnBlock(m){
 
 // Where the plan figures come from: each window as Orca reports it, the share kept back, and the
 // paced figure that only orders providers (a long window used ahead of schedule counts for less).
-export function usageView(rateLimits,capacity,reserve){
+export function usageView(rateLimits,capacity,reserve,list=USAGE_PROVIDERS){
   const providers={};
-  for(const provider of ['claude','codex','antigravity']){
+  for(const provider of list){
     const r=rateLimits?.[provider];
     if(!r||typeof r!=='object')continue;
     const windows={};

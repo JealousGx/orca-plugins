@@ -1,29 +1,30 @@
 // Live plan headroom from Orca's own usage tracking (`orca account list --json` → result.rateLimits).
 // Headroom is the tightest window after discounting long windows ahead of pace.
 // Unknown, stale or errored providers are omitted, which the router treats as neutral.
-const PROVIDERS=['claude','codex','antigravity'];
+import {USAGE_PROVIDERS,providersOf,usageProvidersOf} from './providers.mjs';
+const PROVIDERS=USAGE_PROVIDERS;
 const STALE_MS=60*60*1000;
 const WINDOW_NAMES=['session','weekly','monthly'];
-export function validateCapacityOptions(windows=WINDOW_NAMES,reserve){
+export function validateCapacityOptions(windows=WINDOW_NAMES,reserve,providers=PROVIDERS){
   if(!Array.isArray(windows)||!windows.length||windows.some(w=>!WINDOW_NAMES.includes(w)))throw Error('Invalid capacity windows');
   const number=v=>Number.isFinite(v)&&v>=0&&v<1;
   if(reserve===undefined)return;
   if(number(reserve))return;
   if(!reserve||typeof reserve!=='object'||Array.isArray(reserve))throw Error('Invalid capacity reserve');
   for(const [provider,value] of Object.entries(reserve)){
-    if(![...PROVIDERS,'default'].includes(provider))throw Error('Invalid capacity reserve');
+    if(![...PROVIDERS,...providers,'default'].includes(provider))throw Error('Invalid capacity reserve');
     if(number(value))continue;
     if(provider==='default'||!value||typeof value!=='object'||Array.isArray(value)||Object.entries(value).some(([k,v])=>!WINDOW_NAMES.includes(k)||!number(v)))throw Error('Invalid capacity reserve');
   }
 }
-export function capacityFromRateLimits(rateLimits,now=Date.now(),{pace=true,windows=WINDOW_NAMES,reserve}={}){
-  return capacityDetails(rateLimits,now,{pace,windows,reserve}).values;
+export function capacityFromRateLimits(rateLimits,now=Date.now(),{pace=true,windows=WINDOW_NAMES,reserve,providers=PROVIDERS}={}){
+  return capacityDetails(rateLimits,now,{pace,windows,reserve,providers}).values;
 }
 
-function capacityDetails(rateLimits,now,{pace,windows=WINDOW_NAMES,reserve}){
-  validateCapacityOptions(windows,reserve);
+function capacityDetails(rateLimits,now,{pace,windows=WINDOW_NAMES,reserve,providers=PROVIDERS}){
+  validateCapacityOptions(windows,reserve,providers);
   const values={},resets={};
-  for(const provider of PROVIDERS){
+  for(const provider of providers){
     const r=rateLimits?.[provider];
     if(!r||r.status!=='ok'||r.error)continue;
     if(Number.isFinite(r.updatedAt)&&now-r.updatedAt>STALE_MS)continue;
@@ -62,9 +63,9 @@ function capacityDetails(rateLimits,now,{pace,windows=WINDOW_NAMES,reserve}){
 }
 // What is really left in each reported window (no pace discount), per provider, for the per-run drain check.
 // A run's measured drain in one window is compared with that same window; mixing windows overstates it.
-export function windowHeadroom(rateLimits,now=Date.now()){
+export function windowHeadroom(rateLimits,now=Date.now(),providers=PROVIDERS){
   const out={};
-  for(const provider of PROVIDERS){
+  for(const provider of providers){
     const r=rateLimits?.[provider];
     if(!r||r.status!=='ok'||r.error)continue;
     if(Number.isFinite(r.updatedAt)&&now-r.updatedAt>STALE_MS)continue;
@@ -86,19 +87,24 @@ export function mergeCapacity(manual={},live={}){
 }
 // Providers with no live data get a conservative assumed headroom so they act as fallbacks
 // rather than beating providers whose remaining capacity is known.
-export function fillUnknown(capacity,value=0.25){
+export function fillUnknown(capacity,value=0.25,providers=PROVIDERS){
   const v=Number.isFinite(value)&&value>=0&&value<=1?value:0.25;
   const out={...capacity};
-  for(const p of PROVIDERS)if(!(p in out))out[p]=v;
+  for(const p of providers)if(!(p in out))out[p]=v;
   return out;
 }
 
 // Build the reported and effective capacity even when the live read fails.
-export async function readCapacity(read,profile){
-  validateCapacityOptions(profile.capacityWindows,profile.capacityReserve);
-  let live={values:{},resets:{}},error;
-  try{live=capacityDetails((await read()).result?.rateLimits,Date.now(),{pace:profile.paceAware!==false,windows:profile.capacityWindows,reserve:typeof profile.capacityReserve==='object'?profile.capacityReserve:undefined});}
+// registry: the configured models; a provider they name counts here when Orca reports its usage.
+export async function readCapacity(read,profile,registry=[]){
+  validateCapacityOptions(profile.capacityWindows,profile.capacityReserve,providersOf(registry));
+  let live={values:{},resets:{}},error,providers=PROVIDERS;
+  try{
+    const rateLimits=(await read()).result?.rateLimits;
+    providers=usageProvidersOf(registry,rateLimits);
+    live=capacityDetails(rateLimits,Date.now(),{pace:profile.paceAware!==false,windows:profile.capacityWindows,reserve:typeof profile.capacityReserve==='object'?profile.capacityReserve:undefined,providers});
+  }
   catch(e){error='Live usage unavailable: '+e.message;}
-  const values=mergeCapacity(profile.providerCapacity,fillUnknown(live.values,profile.unknownCapacity));
+  const values=mergeCapacity(profile.providerCapacity,fillUnknown(live.values,profile.unknownCapacity,providers));
   return error?{...values,resets:live.resets,error}:{...values,resets:live.resets};
 }

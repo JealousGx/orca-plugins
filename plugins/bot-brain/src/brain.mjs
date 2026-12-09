@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import {estimateQuotaFraction,modelIdentity,rankModels,taskClass} from './learning.mjs';
 import {validateCapacityOptions} from './capacity.mjs';
 import {quotaBlock} from './quota.mjs';
-import {ROUTABLE_PROVIDERS} from './providers.mjs';
+import {providersOf} from './providers.mjs';
 
 // A workload narrows the employee allowlist; it never grants new authority.
 // Workload lists may hold peer groups (nested arrays) of equivalent models across providers;
@@ -79,6 +79,7 @@ function deferUntilReset(skipped,tiers,selected,providerResets,deadline) {
 // Policy gate; reserve real capacity transactionally before execution.
 export function route(task, profile, registry, budget, advice = null, state = {}) {
   const deadline=waitDeadline(task.waitUntil);
+  const providers=providersOf(registry);
   if (!profile.allowedFunctions.includes(task.function)) return {status:'blocked',reason:'authority'};
   if (!Number.isSafeInteger(budget.micros) || budget.micros < 0 || !Number.isSafeInteger(budget.calls) || budget.calls < 1) return {status:'blocked',reason:'budget'};
   if(profile.providerCapacity!==undefined&&(
@@ -86,11 +87,11 @@ export function route(task, profile, registry, budget, advice = null, state = {}
     typeof profile.providerCapacity!=='object'||
     Array.isArray(profile.providerCapacity)||
     Object.entries(profile.providerCapacity).some(([k,v])=>
-      !ROUTABLE_PROVIDERS.includes(k)||!Number.isFinite(v)||v<0||v>1)))
+      !providers.includes(k)||!Number.isFinite(v)||v<0||v>1)))
     throw Error('Invalid provider capacity');
-  if(profile.excludedProviders!==undefined&&(!Array.isArray(profile.excludedProviders)||profile.excludedProviders.some(p=>!ROUTABLE_PROVIDERS.includes(p))))throw Error('Invalid excluded providers');
-  if(profile.ownerOnlyProviders!==undefined&&(!Array.isArray(profile.ownerOnlyProviders)||profile.ownerOnlyProviders.some(p=>!ROUTABLE_PROVIDERS.includes(p))))throw Error('Invalid owner-only providers');
-  validateCapacityOptions(profile.capacityWindows,profile.capacityReserve);
+  if(profile.excludedProviders!==undefined&&(!Array.isArray(profile.excludedProviders)||profile.excludedProviders.some(p=>!providers.includes(p))))throw Error('Invalid excluded providers');
+  if(profile.ownerOnlyProviders!==undefined&&(!Array.isArray(profile.ownerOnlyProviders)||profile.ownerOnlyProviders.some(p=>!providers.includes(p))))throw Error('Invalid owner-only providers');
+  validateCapacityOptions(profile.capacityWindows,profile.capacityReserve,providers);
   if(profile.learning?.enabled===true)taskClass(task,profile);
   // Premium ("big gun") models need an operator-enabled entry AND a stated reason on the task.
   const stated = escalationReason(task);
@@ -210,7 +211,7 @@ function selectModel(task,profile,eligible,advice,state,tiers,reason) {
   }
   // Operator-selected account preference, never inferred from subscription prices.
   // Preserve local-first routes and order within each provider.
-  const rank = m => m.local === true ? 0 : m.agent==='opencode'&&profile.providerPreference!=='opencode'?3:!ROUTABLE_PROVIDERS.includes(profile.providerPreference)||m.agent===profile.providerPreference?1:2;
+  const rank = m => m.local === true ? 0 : m.agent==='opencode'&&profile.providerPreference!=='opencode'?3:!providersOf(eligible).includes(profile.providerPreference)||m.agent===profile.providerPreference?1:2;
   const headroom = m => profile.providerCapacity?.[m.agent] ?? 1;
   eligible.sort((a,b) => rank(a)-rank(b) || tiers.get(a.id)-tiers.get(b.id) || headroom(b)-headroom(a));
   const pick = advice && Number.isFinite(advice.confidence) && advice.confidence <= 1 && advice.confidence >= profile.minConfidence && eligible.find(m => m.id === advice.modelId);

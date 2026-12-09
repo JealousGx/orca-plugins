@@ -1,5 +1,5 @@
 // Deterministic, bounded online ranking. No benchmark scores are treated as observations.
-import {ROUTABLE_PROVIDERS} from './providers.mjs';
+import {providersOf} from './providers.mjs';
 const dimensions={scope:['tiny','small','medium','large'],reasoning:['simple','moderate','hard'],exploration:['none','narrow','broad'],risk:['low','medium','high']};
 const taskWorkload=(task,profile)=>[task.function,task.workload??profile.defaultWorkloads?.[task.function]??'default'];
 // Stored class keys start with the serialized function and workload, followed by a comma.
@@ -78,6 +78,7 @@ const unit=(x,scale)=>x/(x+scale);
 const configNumber=(value,otherwise,min,max)=>Number.isFinite(value)&&value>=min&&value<=max?value:otherwise;
 export function rankModels(task,profile,eligible,state={},tiers=null){
   const cfg=profile.learning??{},classKey=taskClass(task,profile),verified=observations(state);
+  const preferable=providersOf(eligible);
   const exactRows=verified.filter(r=>r.learning.classKey===classKey);
   const poolBelow=configNumber(Number.isInteger(cfg.poolBelow)?cfg.poolBelow:undefined,3,0,1000);
   const poolWeight=configNumber(cfg.poolWeight,.5,0,1);
@@ -118,7 +119,7 @@ export function rankModels(task,profile,eligible,state={},tiers=null){
     const riskFactor=task.risk==='high'?0.25:1;
     const score=success-riskFactor*(costWeight*cost+timeWeight*time+capacityWeight*pressure+quotaWeight*quota)-.08*intervention-regressionWeight*regressions;
     // Preserve local-first and explicit operator provider preference. The latter is a hard preference, not inferred from plan prices.
-    const group=model.local===true?0:model.agent==='opencode'&&profile.providerPreference!=='opencode'?3:ROUTABLE_PROVIDERS.includes(profile.providerPreference)&&model.agent!==profile.providerPreference?2:1;
+    const group=model.local===true?0:model.agent==='opencode'&&profile.providerPreference!=='opencode'?3:preferable.includes(profile.providerPreference)&&model.agent!==profile.providerPreference?2:1;
     return {model,identity,index:i,tier,n,wins,exactSamples:exact.length,pooledSamples:pooled.length,success,cost,time,quota,pressure,regressions,score,group,failed:taskFailures.has(identity)};
   }).sort((a,b)=>a.group-b.group||Number(a.failed)-Number(b.failed)||b.score-a.score||a.tier-b.tier||a.index-b.index);
   const fresh=ranked.filter(r=>!r.failed);

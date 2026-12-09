@@ -13,6 +13,7 @@ import {isHostVerified,opusAboveLow} from './brain.mjs';
 import {learningMeta} from './learning.mjs';
 import {usageSnapshot,sessionDrain} from './runtime.mjs';
 import {readCapacity} from './capacity.mjs';
+import {providersOf} from './providers.mjs';
 import {quotaBlock,noteQuotaError,withAntigravityUsage} from './quota.mjs';
 
 const exec=promisify(execFile);
@@ -379,7 +380,7 @@ export async function benchmarkCommand({config,args,readAccounts}){
   const statePath=values.ledger??config.statePath;
   if(values.fake&&(!values.ledger||resolve(values.ledger)===resolve(config.statePath)))throw Error('--fake needs --ledger pointing somewhere other than the configured ledger');
   if(values.live&&!values.confirmed)throw Error('Live benchmarks spend plan quota; add --confirmed once the owner has approved this matrix');
-  const store=new Store(statePath,config.limits);
+  const store=new Store(statePath,config.limits,{providers:providersOf(config.registry)});
   const matrix=planMatrix({registry:config.registry,tasks,models:list(values.models),efforts:list(values.efforts),premiumReason,live:Boolean(values.live)});
   if(!values.live&&!values.fake){
     const notVerified=matrix.runs.filter(r=>!isHostVerified(r.pair.model)).map(r=>r.pair.model.id);

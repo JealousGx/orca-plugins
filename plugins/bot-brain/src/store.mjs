@@ -18,14 +18,15 @@ export async function whenUnlocked(write,{attempts=40,delayMs=100}={}){
 }
 
 export class Store {
-  constructor(path,limits) {
+  // providers: the configuration's provider IDs; a per-provider call allocation may name any of them.
+  constructor(path,limits,{providers=[]}={}) {
     if(typeof path!=='string'||!path||!limits||
       !['micros','calls','taskCalls','messagesPerTask'].every(k=>Number.isSafeInteger(limits[k])&&limits[k]>=0)||
       (limits.employeeCalls!==undefined&&(!Number.isSafeInteger(limits.employeeCalls)||limits.employeeCalls<0)))
       throw Error('Invalid ledger configuration');
     if(limits.providerCalls!==undefined&&(
       !limits.providerCalls||typeof limits.providerCalls!=='object'||Array.isArray(limits.providerCalls)||
-      Object.entries(limits.providerCalls).some(([k,v])=>!['codex','claude','antigravity'].includes(k)||!Number.isSafeInteger(v)||v<0)))
+      Object.entries(limits.providerCalls).some(([k,v])=>!['codex','claude','antigravity',...providers].includes(k)||!Number.isSafeInteger(v)||v<0)))
       throw Error('Invalid provider allocation');
     if(limits.employeeCallsById!==undefined&&(
       !limits.employeeCallsById||typeof limits.employeeCallsById!=='object'||Array.isArray(limits.employeeCallsById)||
