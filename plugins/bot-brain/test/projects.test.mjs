@@ -8,49 +8,31 @@ import {projectsCommand} from '../src/projects.mjs';
 const {DatabaseSync} = await import('node:sqlite').catch(() => ({}));
 const sqliteTest = {skip: !DatabaseSync};
 
-// Synthetic copies of the two source lists, in the same Markdown shape. No real project data is committed.
-const portfolioText = `# Projects (as of 2026-01-01)
+// A synthetic project list. No real project data is committed.
+const listText = `# Projects
 
-Sources: test fixture.
-
-| Project | Manager | Priority | State |
-|---|---|---|---|
-| alpha/app | Alpha PM (inferred) | 1 | last commit 2026-01-02, 1 uncommitted |
-| alpha/tool | none found | not ranked | last commit 2025-10-01, **no movement 14+ days** |
-| games/example-game | none found | 3 | last commit 2026-01-03 |
-| beta/lib | Beta PM | not ranked | last commit 2026-01-04 |
+| Project | Repo | Manager | Priority | State |
+|---|---|---|---|---|
+| Alpha app | /work/alpha/app | **Alpha PM** | 1 | last commit 2026-01-02 |
+| Alpha tool | | | not ranked | no movement 14+ days |
+| Beta lib | /work/beta/lib | Beta PM | top | |
 `;
 
-const projectsText = `# Projects
-
-Kept by the fixture.
-
-| Project | Owner items (Owner) | Team work (bots) | Status |
-|---|---|---|---|
-| Example Game | #29 first pass | Beta 1 release (example-game) | Waiting on #29 |
-| Funding and support | #63 grant | | Whenever |
-`;
-
-function fixture(t, {portfolio = portfolioText, projects = projectsText} = {}) {
+function fixture(t, {list = listText} = {}) {
   const root = mkdtempSync(join(tmpdir(), 'brain-projects-'));
   t.after(() => rmSync(root, {recursive: true, force: true}));
   const dataDir = join(root, 'data');
-  const sources = {
-    portfolio: join(root, 'portfolio.md'),
-    projects: join(root, 'PROJECTS.md'),
-    repositories: join(root, 'Projects'),
-  };
-  writeFileSync(sources.portfolio, portfolio);
-  writeFileSync(sources.projects, projects);
+  const file = join(root, 'projects.md');
+  writeFileSync(file, list);
   const as = (self, {home = true} = {}) => (...args) => projectsCommand(args, {
-    dataDir, sources,
+    dataDir,
     runner: async () => ({ok: true, result: {bots: self ? [{id: `${self}-id`, name: self, self: true, chats: {current: {home}}}] : []}}),
   });
   // A caller Orca cannot place in any bot: reads must still work.
   const unbound = (...args) => projectsCommand(args, {
-    dataDir, sources, runner: async () => { throw Error('no bot'); },
+    dataDir, runner: async () => { throw Error('no bot'); },
   });
-  return {root, dataDir, sources, chief: as('chief'), second: as('second', {home: false}), worker: as(null), unbound};
+  return {root, dataDir, file, chief: as('chief'), second: as('second', {home: false}), worker: as(null), unbound};
 }
 
 test('list reads an empty company list without creating the store', async t => {
@@ -98,46 +80,40 @@ test('add and update refuse bad values before writing', sqliteTest, async t => {
   assert.deepEqual((await unbound('list')).projects.map(p => p.project), ['Gamma']);
 });
 
-test('seed adds the sources once, merges status into repositories, and keeps rows already changed', sqliteTest, async t => {
-  const {chief, worker, unbound, sources} = fixture(t);
-  assert.deepEqual(await worker('seed'), {status: 'seeded', added: 5, kept: 0, total: 5});
-  assert.deepEqual(await worker('seed'), {status: 'seeded', added: 0, kept: 5, total: 5});
-
-  const {projects} = await unbound('list');
-  const repo = name => join(sources.repositories, name);
-  assert.deepEqual(projects, [
-    {project: 'alpha/app', repo: repo('alpha/app'), manager: 'Alpha PM (inferred)',
-      priority: 'top', state: 'last commit 2026-01-02, 1 uncommitted'},
-    {project: 'games/example-game', repo: repo('games/example-game'), manager: null, priority: 'top',
-      state: 'last commit 2026-01-03; PROJECTS.md: Waiting on #29'},
-    {project: 'alpha/tool', repo: repo('alpha/tool'), manager: null, priority: null, state: 'last commit 2025-10-01, no movement 14+ days'},
-    {project: 'beta/lib', repo: repo('beta/lib'), manager: 'Beta PM', priority: null, state: 'last commit 2026-01-04'},
-    {project: 'Funding and support', repo: null, manager: null, priority: null, state: 'Whenever'},
+test('seed adds the list once and keeps rows already changed', sqliteTest, async t => {
+  const {chief, worker, unbound, file} = fixture(t);
+  assert.deepEqual(await worker('seed', file), {status: 'seeded', added: 3, kept: 0, total: 3});
+  assert.deepEqual(await worker('seed', file), {status: 'seeded', added: 0, kept: 3, total: 3});
+  assert.deepEqual((await unbound('list')).projects, [
+    {project: 'Alpha app', repo: '/work/alpha/app', manager: 'Alpha PM', priority: 'top', state: 'last commit 2026-01-02'},
+    {project: 'Beta lib', repo: '/work/beta/lib', manager: 'Beta PM', priority: 'top', state: null},
+    {project: 'Alpha tool', repo: null, manager: null, priority: null, state: 'no movement 14+ days'},
   ]);
-
   // A row a bot changed survives a later seed.
-  await chief('update', 'alpha/app', '--state', 'shipped');
-  assert.deepEqual(await worker('seed'), {status: 'seeded', added: 0, kept: 5, total: 5});
+  await chief('update', 'Alpha app', '--state', 'shipped');
+  assert.deepEqual(await worker('seed', file), {status: 'seeded', added: 0, kept: 3, total: 3});
   assert.equal((await unbound('list')).projects[0].state, 'shipped');
 });
 
-test('seed writes nothing when a source is missing or does not match the list', sqliteTest, async t => {
+test('seed writes nothing when the list is missing or bad', sqliteTest, async t => {
   const missing = fixture(t);
-  missing.sources.projects = join(missing.root, 'gone.md');
-  await assert.rejects(missing.worker('seed'), /Cannot read the PROJECTS\.md/);
+  await assert.rejects(missing.worker('seed', join(missing.root, 'gone.md')), /Cannot read the project list/);
   assert.deepEqual(await missing.unbound('list'), {projects: []});
 
-  const unmatched = fixture(t, {portfolio: portfolioText.replace('| games/example-game | none found | 3 | last commit 2026-01-03 |\n', '')});
-  await assert.rejects(unmatched.worker('seed'), /names games\/example-game, which the portfolio list does not have/);
-  assert.deepEqual(await unmatched.unbound('list'), {projects: []});
+  const relative = fixture(t, {list: listText.replace('/work/beta/lib', 'beta/lib')});
+  await assert.rejects(relative.worker('seed', relative.file), /Beta lib needs an absolute Repo path/);
+  const twice = fixture(t, {list: listText + '| Beta lib | | | | |\n'});
+  await assert.rejects(twice.worker('seed', twice.file), /Beta lib appears twice/);
+  assert.deepEqual(await twice.unbound('list'), {projects: []});
 
-  const broken = fixture(t, {projects: 'no table here\n'});
-  await assert.rejects(broken.worker('seed'), /no table with the columns Project, Status/);
+  const broken = fixture(t, {list: 'no table here\n'});
+  await assert.rejects(broken.worker('seed', broken.file), /no table with the columns Project/);
 });
 
-test('seed and list accept no extra arguments', sqliteTest, async t => {
+test('seed needs one absolute file and list accepts no extra arguments', sqliteTest, async t => {
   const {worker} = fixture(t);
-  await assert.rejects(worker('seed', 'now'), /Usage: projects/);
+  await assert.rejects(worker('seed'), /Usage: projects/);
+  await assert.rejects(worker('seed', 'projects.md'), /absolute path/);
   await assert.rejects(worker('list', '--all'), /Usage: projects/);
   await assert.rejects(worker('remove', 'Gamma'), /Usage: projects/);
 });

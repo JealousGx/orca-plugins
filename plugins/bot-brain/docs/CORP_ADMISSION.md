@@ -1,16 +1,16 @@
 # Corp-managed Brain admission
 
-Optional, disabled by default. Intended for an operator-controlled local Corp and Brain pair after converting employee abilities to the authorized Corp order workflow.
+Optional, disabled by default. This integrates Bot Brain with Orca Corp, a separate tool that is not included in this repository. Skip this page if you do not use Corp. It is meant for an operator-controlled local Corp and Brain pair after converting employee abilities to the authorized Corp order workflow.
 
-Upgrade both repositories. In Corp configure `requireWorkIdentity: true` after reconciling legacy active orders. In the protected Brain runtime configuration add:
+Use matching versions of Corp and Bot Brain. In Corp configure `requireWorkIdentity: true` after reconciling legacy active orders. In the protected Brain runtime configuration add:
 
 ```json
 "corpAdmission": { "stateDir": "/absolute/trusted/corp/orders" }
 ```
 
-Use the **same** trusted directory as Corp's `stateDir`. This setting requires an explicitly assigned employee in Brain's existing employee allowlist and a keyed Corp order. Do not turn it on for existing standalone-pick users before migration. Do not replace existing budget or profile configuration.
+Use the **same** trusted directory as Corp's `stateDir`. This setting requires an explicitly assigned employee in Brain's existing employee allowlist and a keyed Corp order. Do not turn it on for existing standalone-pick users before migrating them. Do not replace existing budget or profile configuration.
 
-Corp checks the signed order or delegated authorization, claims declared work, creates the Orca task, and saves a locked launch intent binding the task digest. Brain's live CLI checks that intent before account reads, then rechecks and consumes it in the runtime before paid advice, reservation or worker launch. Task ID, run ID, employee, order ID, deadline, stage and exact canonical SHA-256 task digest must match. The marker `.brain-admitted-<orderId>.json` is exclusively created and persisted in Corp's directory, not the Brain ledger. A second process or different ledger cannot consume that intent again. A crash or rejected downstream launch can leave a consumed marker even without a worker. Never delete it to retry. Reconcile the recorded state and seek a fresh owner-authorized Corp order.
+Corp checks the signed order or delegated authorization, claims declared work, creates the Orca task, and saves a locked launch intent binding the task digest. Brain's live CLI checks that intent before account reads, then rechecks and consumes it in the runtime before paid advice, reservation or worker launch. Task ID, run ID, employee, order ID, deadline, stage and exact canonical SHA-256 task digest must match. The marker `.brain-admitted-<orderId>.json` is exclusively created and persisted in Corp's directory, not the Brain ledger. A second process or different ledger cannot consume that intent again. A crash or rejected downstream launch can leave a consumed marker even without a worker. Never delete it to retry. Reconcile the recorded state and seek a fresh operator-authorized Corp order.
 
 In managed mode **all** pick commands (including unrecorded flags), failover commands and benchmark commands are denied. Use dry route for hypothetical model selection; use Corp to request a replacement after reconciling an uncertain or failed launch. No standalone benchmark through this configuration. Existing attach/collect/verify/reconcile operations remain available to reconcile older work. Native worker starts are outside this module.
 

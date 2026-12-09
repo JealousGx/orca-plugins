@@ -8,7 +8,7 @@ import {applyRoutingChange,routingView} from '../src/routing.mjs';
 import {route} from '../src/brain.mjs';
 
 const model=(id,o={})=>({id,agent:'claude',modelId:'m-'+id,effort:'low',hostVerified:true,available:true,quota:9,costMicros:1,capabilities:['coding'],strength:3,contextTokens:9000,...o});
-const config=()=>({statePath:'',limits:{micros:100,calls:50,taskCalls:9,messagesPerTask:2},profile:{employeeId:'e',allowedFunctions:['coding'],functions:{coding:['a','b','opus-high','off','api']},
+const config=()=>({statePath:'',limits:{micros:100,calls:50,taskCalls:9,messagesPerTask:2},profile:{employeeId:'e',effortCaps:{opus:'low'},allowedFunctions:['coding'],functions:{coding:['a','b','opus-high','off','api']},
   workloads:{coding:{routine:[['a'],['b']],complex:[['off'],['api']]}},minConfidence:.85,liveCapacity:false},
   registry:[model('a'),model('b'),model('opus-high',{modelId:'claude-opus-5-5',effort:'high',available:false}),model('off',{available:false}),model('api',{agent:'opencode'})]});
 const task={id:'task_x',function:'coding',workload:'routine',minStrength:1,contextTokens:500};
@@ -72,7 +72,7 @@ test('the routing command writes atomically, keeps a backup and refuses bad chan
   assert.equal(shown.functions[0].workloads[0].choice,'b');
 });
 
-test('the owner can choose Opus above low for one kind of work; automatic picks keep the cap',()=>{
+test('the owner can choose Opus above its effort cap for one kind of work; automatic picks keep the cap',()=>{
   let c=config();
   c=applyRoutingChange(c,{action:'model',model:'opus-high',on:true});
   const complex={...task,workload:'complex'};

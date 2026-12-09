@@ -49,10 +49,17 @@ export function isHostVerified(model) {
   return model.hostVerified===true&&typeof model.modelId==='string'&&Boolean(model.modelId.trim())&&model.modelId!=='REPLACE_WITH_HOST_ID';
 }
 
-// Owner cap: automatic picks use Opus at low effort only. Any other Opus entry, including one that states
-// no effort, runs only as the owner's own choice for a kind of work (profile.choices), which outranks the cap.
-export function opusAboveLow(model) {
-  return /opus/i.test(`${model.id} ${model.modelId}`)&&model.effort!=='low';
+// Optional effort caps (profile.effortCaps), for example {"opus": "low"}: automatic picks use a model whose ID
+// or host model ID contains the name only at that effort or lower. An entry that states no effort counts as above.
+// It still runs as the owner's own choice for a kind of work (profile.choices), which outranks the cap.
+export const EFFORTS=['low','medium','high','xhigh','max'];
+export function effortCapBlock(model, caps) {
+  for (const [name, cap] of Object.entries(caps ?? {})) {
+    if (!name || !`${model.id} ${model.modelId}`.toLowerCase().includes(name.toLowerCase())) continue;
+    const at = EFFORTS.indexOf(model.effort);
+    if (at < 0 || at > EFFORTS.indexOf(cap)) return `effort cap: ${name} above ${cap} effort runs only as the owner's choice for a kind of work`;
+  }
+  return null;
 }
 
 function deferUntilReset(skipped,tiers,selected,providerResets,deadline) {
@@ -112,7 +119,7 @@ export function route(task, profile, registry, budget, advice = null, state = {}
   const tiers = pin ? new Map([[pin.model,0]]) : candidateTiers(task, profile);
   // Keep a reserve of each plan for the owner; a provider at or below it is skipped until it resets.
   const reserve = typeof profile.capacityReserve==='number' ? profile.capacityReserve : 0;
-  const candidates=[...tiers.keys()].map(id=>registry.find(m=>m.id===id)).filter(m=>m&&!modelBlock(m,task,budget,{pin,reason,chosen:profile.ownerChosen,ownerOnly:profile.ownerOnlyProviders}));
+  const candidates=[...tiers.keys()].map(id=>registry.find(m=>m.id===id)).filter(m=>m&&!modelBlock(m,task,budget,{pin,reason,chosen:profile.ownerChosen,ownerOnly:profile.ownerOnlyProviders,effortCaps:profile.effortCaps}));
   const capacitySkipped=[],drainSkipped=[];
   const eligibleAfterDrain=candidates.filter(model=>{
     if(profile.excludedProviders?.includes(model.agent))return false;
@@ -170,11 +177,12 @@ function drainBlock(task,profile,model,state,remaining){
 }
 
 // Why a model cannot take this task, in plain words, or null when it can. route() and the routing view share it.
-// `chosen` is the owner's choice for this work: it lifts the Opus cap and the owner-only provider rule.
-// A bot pin also reaches an owner-only provider, but not Opus above low.
-export function modelBlock(m, task, budget, {pin=null, reason=null, chosen, ownerOnly}={}) {
+// `chosen` is the owner's choice for this work: it lifts effort caps and the owner-only provider rule.
+// A bot pin also reaches an owner-only provider, but not a model above its effort cap.
+export function modelBlock(m, task, budget, {pin=null, reason=null, chosen, ownerOnly, effortCaps}={}) {
   if (m.available !== true) return 'switched off';
-  if (m.id !== chosen && opusAboveLow(m)) return OPUS_CAP;
+  const capped = m.id !== chosen && effortCapBlock(m, effortCaps);
+  if (capped) return capped;
   if (!pin && m.id !== chosen && ownerOnly?.includes(m.agent)) return `${m.agent} is kept for the owner's own choices and pins`;
   if (m.premium === true && reason === null) return 'premium model: needs a stated reason or an opened workload';
   if (!(m.quota > 0)) return 'out of quota or prepaid credit';
@@ -185,8 +193,6 @@ export function modelBlock(m, task, budget, {pin=null, reason=null, chosen, owne
   if (task.localOnly && m.local !== true) return 'task must stay on the local model';
   return null;
 }
-
-export const OPUS_CAP = 'owner cap: Opus above low effort runs only as the owner\'s choice for a kind of work';
 
 // The owner's saved model for a function and workload (profile.choices[function][workload]), if any.
 export function ownerChoice(task, profile) {

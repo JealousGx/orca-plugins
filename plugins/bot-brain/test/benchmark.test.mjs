@@ -45,15 +45,17 @@ test('every requested model name is checked against the config',()=>{
   assert.equal(modelPairs([model('hydrogen-high',{effort:undefined})],['hydrogen']).pairs[0].effort,'high');
 });
 
-test('Opus runs at low effort only; Fable at medium or higher never runs routine work; premium needs a reason; live needs verified hosts',()=>{
-  const registry=[model('opus-5.5-low',{premium:true}),model('opus-5.5-medium',{effort:'medium',premium:true}),model('fable-5.2-high',{effort:'high'}),model('haiku-low',{hostVerified:false})];
+test('effort caps limit a model; premium needs a reason; live needs verified hosts',()=>{
+  const registry=[model('opus-5.5-low',{premium:true}),model('opus-5.5-medium',{effort:'medium',premium:true}),model('fable-5.2-high',{effort:'high',premium:true}),model('haiku-low',{hostVerified:false})];
   const tasks=[{id:'r',workload:'routine'},{id:'t',workload:'tiny'},{id:'c',workload:'complex'}];
   const models=['opus','fable','haiku'];
   const ids=m=>m.runs.map(r=>r.pair.model.id+':'+r.task.id);
   assert.deepEqual(ids(planMatrix({registry,tasks,models})),['haiku-low:r','haiku-low:t','haiku-low:c']);
-  const reasoned=planMatrix({registry,tasks,models,premiumReason:'owner approved'});
-  assert.deepEqual(ids(reasoned).filter(x=>!x.startsWith('haiku')),['opus-5.5-low:r','opus-5.5-low:t','opus-5.5-low:c','fable-5.2-high:c']);
-  assert.ok(reasoned.skipped.some(s=>s.modelId==='opus-5.5-medium'&&s.taskId==='c'&&/Opus runs at low effort only/.test(s.reason)));
+  const reasoned=planMatrix({registry,tasks,models,premiumReason:'owner approved',effortCaps:{opus:'low'}});
+  assert.deepEqual(ids(reasoned).filter(x=>!x.startsWith('haiku')),['opus-5.5-low:r','opus-5.5-low:t','opus-5.5-low:c','fable-5.2-high:r','fable-5.2-high:t','fable-5.2-high:c']);
+  assert.ok(reasoned.skipped.some(s=>s.modelId==='opus-5.5-medium'&&s.taskId==='c'&&/effort cap: opus above low/.test(s.reason)));
+  // Without a cap, a reason opens every premium entry.
+  assert.ok(ids(planMatrix({registry,tasks,models,premiumReason:'owner approved'})).includes('opus-5.5-medium:c'));
   assert.ok(!ids(planMatrix({registry,tasks,models,live:true})).length);
 });
 
@@ -138,7 +140,9 @@ test('command: dry run by default, live needs confirmation, fake results stay ou
   assert.equal(checked.tasks[0].ok,true);
 });
 
-test('the shipped tasks file is valid and collect leaves unfinished benchmark runs alone',async t=>{
+test('the example tasks file is valid, a tasks file is required, and collect leaves unfinished benchmark runs alone',async t=>{
+  assert.equal(loadTasks(new URL('../benchmarks/tasks.example.json',import.meta.url).pathname).length,1);
+  assert.throws(()=>loadTasks(),/--tasks/);
   const store=new Store(join(temp(t),'ledger'),limits);
   store.reserve({id:'r',taskId:'bench_1',modelId:'m',micros:1,quota:2,provider:'claude',source:'benchmark'});
   store.mark('r','dispatched','bench_r');

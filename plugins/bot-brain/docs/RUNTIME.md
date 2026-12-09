@@ -1,4 +1,4 @@
-# Runtime MVP (Node 20+; local host)
+# Runtime MVP (Node 20+)
 
 Run npm test. Copy config/runtime.example.json to config/runtime.local.json; replace aliases with host-verified IDs, effort, capability, context, quota and cost estimates. The supplied registry is only a disabled-for-live example. Add each installed account/model/effort separately. The Orca CLI must be registered and running; run orca skills get orchestration --full and review its version-specific contracts. Task IDs must already exist in an Orca run, and launch must be invoked from the intended worktree. A trusted operator must configure each employee profile and authorize cloud summaries. Do not allow workers to edit configuration or ledger.
 
@@ -12,7 +12,7 @@ Commands:
 - node src/cli.mjs attach config/runtime.local.json reservation-id dispatch-id
 - node src/cli.mjs attach config/runtime.local.json reservation-id --receipt start.json
 - node src/cli.mjs release config/runtime.local.json reservation-id
-- node src/cli.mjs benchmark config/runtime.local.json
+- node src/cli.mjs benchmark config/runtime.local.json --tasks benchmarks/tasks.local.json
 - node src/cli.mjs unlock config/runtime.local.json --confirmed
 - node src/cli.mjs exhausted config/runtime.local.json antigravity 2026-12-04T12:34:43Z
 - node src/cli.mjs status config/runtime.local.json
@@ -27,7 +27,7 @@ Settlement input: {"id":"reservation-id","actualMicros":5000}. First verify Orca
 
 Jev opt-in: set TYPESAFE_API_KEY in environment, enable config.jev, set the actual cost ceiling estimate and quota, and provide a separately approved publicSummary with cloudDecisionAllowed true. Local-only tasks bypass Jev. API is https://api.typesafe.ai/v1/systemone (official docs https://docs.typesafe.ai/api/system-one). Only eligible model aliases and the approved summary are sent. A failed or abstaining decision falls back to deterministic routing; decision calls remain charged to ledger estimates. No retries. The example costs are not current price claims.
 
-Broker is a persistent, bounded structured-message inbox; it does not wake workers or send mail. Exact messages and evidence references are retained. Agents should pull only their task's messages; production access controls and safe optional Luna/local summarization remain to be integrated. Status is JSON and the native read-only Orca panel displays routing and ledger information. Local model detection, on-demand provider usage reads and accepted-report collection are implemented. General multi-host discovery, automatic recovery of ambiguous launches, full identity injection and an enforced sandbox are not implemented. Receipt fields are conservative and must be confirmed on the installed host. Live Jev/Orca integration requires credentials and host testing; tests mock external calls. This is a runnable operator-driven MVP, not a complete autonomous employee system. The [per-employee executive function](EXECUTIVE_FUNCTION.md) for coordinating separate cognitive session contexts is planned, not implemented. The current CLI routes and dispatches individual authorized tasks; it does not independently plan or run a cognitive task graph. The proposed [context lifecycle policy](CONTEXT_LIFECYCLE.md) distinguishes current context occupancy from task model eligibility and cumulative usage. No 150k/300k runtime context guard or cross-harness telemetry contract is implemented yet.
+Broker is a persistent, bounded structured-message inbox; it does not wake workers or send mail. Exact messages and evidence references are retained. Agents should pull only their task's messages; production access controls and safe optional Luna/local summarization remain to be integrated. Status is JSON and the native read-only Orca panel displays routing and ledger information. Local model detection, on-demand provider usage reads and accepted-report collection are implemented. General multi-host discovery, automatic recovery of ambiguous launches, full identity injection and an enforced sandbox are not implemented. Receipt fields are conservative and must be confirmed on the installed host. Live Jev/Orca integration requires credentials and host testing; tests mock external calls. This is a runnable operator-driven MVP, not a complete autonomous employee system. Coordinating separate cognitive session contexts per employee is not implemented. The current CLI routes and dispatches individual authorized tasks; it does not independently plan or run a cognitive task graph. There is no runtime context-size guard or cross-harness telemetry contract yet.
 
 ## Automatic settlement (`collect`)
 
@@ -49,14 +49,24 @@ Broker is a persistent, bounded structured-message inbox; it does not wake worke
 - The report is the worker's own claim. It is stored on the record but is not a verified outcome and does not feed learning. Only the GitHub check above or a trusted coordinator's `verify` records an outcome; the worker's own report never trains the router.
 - `reserved` and `unknown` launches stay pending until an operator reconciles them.
 
-Set `task.runId` (`run_...`) to start the worker in a specific Run. [Orca Corp](https://github.com/) drives `launch --live` and `collect` for owner-signed orders; Brain stays the only worker starter.
+Set `task.runId` (`run_...`) to start the worker in a specific Run. Orca Corp drives `launch --live` and `collect` for owner-signed orders; Brain stays the only worker starter.
 
 ## Workload and provider selection
-Set optional `task.workload` to a key under `profile.workloads[task.function]`; absent workload uses `profile.defaultWorkloads` if set. Existing profiles without these fields retain their original ordered function lists. Workloads only narrow the function allowlist; unknown workloads fail closed. `profile.providerPreference` may be `auto` (live plan headroom decides between peers; see MODEL_ROUTING.md), `codex`, `claude`, or `antigravity` (preferred provider first within the eligible tier, preserving local-first behavior). Operator updates this setting using observed provider capacity; model availability and quota gates still apply. Jev may advise among eligible candidates only in legacy static mode; adaptive mode uses deterministic learned ranking. The example registry uses synthetic estimates, strengths and quotas and is not live verified. On-demand Orca account usage and the separate Antigravity quota reader inform routing; there is no independent always-running quota synchronizer or cross-host coordination. Maintain conservative allocations. See [routing policy](MODEL_ROUTING.md).
+Set optional `task.workload` to a key under `profile.workloads[task.function]`; absent workload uses `profile.defaultWorkloads` if set. Existing profiles without these fields retain their original ordered function lists. Workloads only narrow the function allowlist; unknown workloads fail closed. `profile.providerPreference` may be `auto` (live plan headroom decides between peers), `codex`, `claude`, or `antigravity` (preferred provider first within the eligible tier, preserving local-first behavior). Operator updates this setting using observed provider capacity; model availability and quota gates still apply. Jev may advise among eligible candidates only in legacy static mode; adaptive mode uses deterministic learned ranking. The example registry uses synthetic estimates, strengths and quotas and is not live verified. On-demand Orca account usage and the separate Antigravity quota reader inform routing; there is no independent always-running quota synchronizer or cross-host coordination. Maintain conservative allocations.
 
-Premium models (`premium: true`) need an operator-enabled registry entry and either a task `escalationReason` (a non-empty string of up to 500 characters) or a workload listed in `profile.premiumWorkloads`. An explicit reason prefers eligible premium candidates; a workload grant merely makes them eligible for ordinary ranking and records `premium workload: <function>/<workload>` when selected. In the example, Opus 5.5 Low is available but not host-verified; Opus Medium and higher, all Fable and all Astra are unavailable. Opus is capped at low effort for automatic picks (owner cap): the router never picks an Opus entry above low on its own, even when enabled, unless the owner chose it for that function and workload (`profile.choices`, set with `routing set`), which outranks the cap; so the coding tiers list Opus Low where they listed Opus Medium, and any higher Opus entry still listed is skipped. All six coding workloads (tiny, routine, bulk, complex, debugging, rescue) are opened to premium eligibility; the cap is enforced in `route` (`opusAboveLow` in `src/brain.mjs`), not by the tier lists. See the escalation policy in [MODEL_ROUTING.md](MODEL_ROUTING.md). Example quotas and costs are synthetic; verify these entries and set actual operator budgets before live usage.
+Premium models (`premium: true`) need an operator-enabled registry entry and either a task `escalationReason` (a non-empty string of up to 500 characters) or a workload listed in `profile.premiumWorkloads`. An explicit reason prefers eligible premium candidates; a workload grant merely makes them eligible for ordinary ranking and records `premium workload: <function>/<workload>` when selected. Benchmarks need `--premium-reason` for premium entries. Example quotas and costs are synthetic; verify the entries and set actual operator budgets before live usage.
 
-Gemini 4 Hydrogen and Neon are registered through the documented Antigravity agent harness with all four effort aliases. They are disabled in the example until the operator verifies the installed host IDs/efforts and enables selected entries. See the benchmark snapshot in MODEL_ROUTING.md. Orca's own quota display supports Antigravity model-group pools; this runtime does not yet read them.
+### Effort caps (`profile.effortCaps`)
+
+`profile.effortCaps` is an optional map from a model name to the highest effort automatic picks may use for it:
+
+```json
+"effortCaps": {"opus": "low"}
+```
+
+A cap applies to every registry entry whose `id` or host `modelId` contains the name (case-insensitive). Such an entry is picked automatically only at the capped effort or lower. The order is low, medium, high, xhigh, max. An entry that states no effort counts as above the cap. A capped entry above its cap is skipped even when it is enabled and listed in a tier. The cap is enforced in `route`, `launch` and `pick`, not by the tier lists, so keep entries you want used at or below the cap. The owner's own choice for a kind of work (`routing <config> set ...`, stored in `profile.choices`) outranks a cap. Bot pins do not: a pinned entry above its cap is refused. Benchmarks respect `effortCaps` too.
+
+Gemini 4 Hydrogen and Neon are registered through the documented Antigravity agent harness with all four effort aliases. They are disabled in the example until the operator verifies the installed host IDs/efforts and enables selected entries. Orca's own quota display supports Antigravity model-group pools; this runtime does not yet read them.
 
 Live routing filters out unverified entries and placeholder host IDs before selecting a model, so verified cross-provider fallbacks are considered. Dry runs can still show hypothetical configured aliases. Employee call caps are checked during planning as well as reservation. `agy models` lists Antigravity model slugs; check the installed Orca orchestration skill for supported effort values. `route` and `launch` read live plan usage from `orca account list --json` and include the headroom used in their output (`capacity`).
 
@@ -89,7 +99,7 @@ Orca reports no Antigravity usage, so Brain tracks it in the ledger (`quota.anti
 
 ## Host model IDs
 
-Model IDs differ per Orca install. The example configs use `REPLACE_WITH_HOST_ID`; run `discover` to fill them from your host, and keep a model switched off until its ID is verified.
+Host model IDs and efforts differ between installs, accounts and CLI versions. Registry rows in `config/runtime.example.json` that need a host ID carry the placeholder `REPLACE_WITH_HOST_ID`, and the examples in these docs use it too. `discover` (below) fills them from what Orca reports for your install. Otherwise check by hand: `agy models`, the Codex model cache and `orca agent installed` list what is available. Set `hostVerified` only for entries you have confirmed. Some providers put the effort in the model ID itself; for those, omit `effort` on the row. The live brain reaches Orca through `$ORCA_CLI_COMMAND` when set, falling back to `orca`.
 
 ### Discovery (`discover`)
 
@@ -110,7 +120,7 @@ node src/cli.mjs routing config/runtime.local.json peer grok-4.7-high sonnet-hig
 node src/cli.mjs routing config/runtime.local.json model grok-4.7-high on
 ```
 
-`peer` adds the new model next to its partner in every function list and peer group, and copies the partner's capabilities, strength and context size if the new row has none. Antigravity: Orca 1.4.299 lists `gemini-4-hydrogen` with separate efforts, unlike the effort-suffixed IDs `agy models` prints; discovery writes Orca's form, so confirm the first live Hydrogen launch.
+`peer` adds the new model next to its partner in every function list and peer group, and copies the partner's capabilities, strength and context size if the new row has none. Orca may list an Antigravity model with separate efforts where `agy models` prints effort-suffixed IDs. Discovery writes Orca's form, so confirm the first live launch of such a model.
 
 ## Local model detection
 
@@ -277,10 +287,10 @@ node src/cli.mjs memory forget "The exporter shares one helper."
 
 The first write imports existing facts and opens a private SQLite store at `~/.orca/bots/<bot>/memory.db`. SQLite serializes Bot Brain writers to the same bot and waits up to five seconds for a busy writer. The bot's existing `MEMORY.md` stays in place. Bot Brain appends dated facts in the order accepted, up to 12 facts total in the index and 240 characters per new indexed fact. Longer and overflow facts remain searchable. Existing lines take precedence even if they already exceed the limit. When space opens, eligible stored facts can fill it on the next write. A fact whose index line has already been removed stays out of the index. Use `memory forget` to remove or replace facts because Orca restores lines that are removed or edited by hand.
 
-For the first use on this machine, run the following from the Chief of Staff's own `chief-of-staff` Home Chat. It lists the existing memory read-only. The bot's first `memory add` with an accepted fact initializes its database automatically.
+For the first use on a machine, run the following from a bot's own Home Chat. It lists the existing memory read-only. The bot's first `memory add` with an accepted fact initializes its database automatically.
 
 ```sh
-node /home/you/orca-plugins/plugins/bot-brain/src/cli.mjs memory find
+node /absolute/path/to/orca-plugins/plugins/bot-brain/src/cli.mjs memory find
 ```
 
 ## Shared memory
@@ -309,8 +319,8 @@ node $cli memory forget --company "Invoices go out on the first of the month."
 - **Read:** any bot or worker. A worker's `find` with no flag searches the project and company; `searched` lists the levels covered.
 - **Forget:** only the bot that added the fact, from its Home Chat, so one bot cannot erase what another recorded. If that bot is gone, the owner removes the row from the `shared_facts` table with an SQLite client.
 - Shared facts are never copied into a bot's `MEMORY.md`.
-- Project and company facts, work asks and evidence are refused when they look like a credential (GitHub, Anthropic/OpenAI, Stripe, AWS, Slack tokens, private keys, `password=`-style text). The check is basic; bot memory is not screened. Never save credentials.
-- A program such as a dashboard cannot write the tracker: writes need a bot in its Home Chat. Tower should send the ask to the project's owning bot, which runs `work add --by "a dashboard" ...`.
+- Project and company facts, work asks and evidence are refused when they look like a credential (GitHub, Anthropic/OpenAI, Stripe, AWS, Slack tokens, private keys, `password=`-style text). The check is basic; bot memory is not screened. Keep secrets in a secret manager, not in memory.
+- A program or dashboard cannot write the tracker: writes need a bot in its Home Chat. It should send the ask to the project's owning bot, which runs `work add --by "<program name>" ...`.
 - Writers take SQLite's write lock in turn and wait up to five seconds. A write that cannot get it fails with an error.
 
 ## Work tracker
@@ -342,18 +352,25 @@ node $cli work list --link https://github.com/org/repo/issues/12
 ```sh
 cli=/absolute/path/to/orca-plugins/plugins/bot-brain/src/cli.mjs
 node $cli projects list
-node $cli projects add business/example --repo /home/you/Projects/business/example --manager "Example PM" --priority top --state "Waiting on owner"
-node $cli projects update business/example --state "Shipped" --manager ""
-node $cli projects seed
+node $cli projects add example-app --repo /absolute/path/to/example-app --manager "Example PM" --priority top --state "Waiting on owner"
+node $cli projects update example-app --state "Shipped" --manager ""
+node $cli projects seed /absolute/path/to/projects.md
 ```
 
 - `list` returns `{projects}`: top-priority rows first, then in the order they were added. A blank field is `null`. Reading needs no bot.
 - `add` needs a project name that is not yet in the list and returns `{status, project}`. `update` changes only the fields it is given, and an empty value clears a field. `--repo` takes an absolute path. `--priority` is `top`, or empty for not ranked. `--manager` and `--state` take one line of text each.
-- Project names are keys. A repository is named by its path under `~/Projects`, such as `business/example`. A project with no repository takes the name it has in the owner's list. Update an existing row rather than adding a second name for the same project.
+- Project names are keys: any one-line text you choose, such as a repository name. Update an existing row rather than adding a second name for the same project.
 - Writes come from the owning bot's Home Chat and record the bot and the time. Values that look like a credential are refused.
-- `seed` reads two lists and never writes to them: `~/Projects/PROJECTS.md` and `~/.orca/bots/project-manager/projects.md`. It needs no bot, so run it from a terminal. Each repository in the portfolio list becomes a row with its path, manager and state as written (`none found` stays blank), and priority `top` where the portfolio list ranks it 1 to 3. Each other PROJECTS.md project becomes a row with no repository. A PROJECTS.md row that describes repositories adds its status to their state instead of getting its own row.
-- Seeding only adds rows that are missing, so a row a bot has changed is kept. Running it again returns `{status, added, kept, total}` with `added: 0`. If a source cannot be read, or a row names a repository the portfolio list does not have, nothing is written.
-- The states are snapshots taken from the source lists, not live checks.
+- `seed <file>` loads rows from a Markdown file. It takes one argument, the absolute path to the file, and needs no bot, so run it from a terminal. It reads the file's first Markdown table that has a `Project` column. Optional columns are `Repo` (an absolute path), `Manager`, `Priority` and `State`. A `Priority` of `top`, or a number such as `1`, is stored as `top`; anything else is not ranked.
+
+  ```md
+  | Project | Repo | Manager | Priority | State |
+  | --- | --- | --- | --- | --- |
+  | example-app | /absolute/path/to/example-app | Example PM | 1 | Waiting on owner |
+  ```
+
+- Seeding never writes to the file. It only adds rows that are missing, so rows already in the list are kept as they are and a later seed does not overwrite them. It returns `{status, added, kept, total}`; running it again gives `added: 0`. If the file cannot be read, has no table with a `Project` column, or a row is invalid (for example a `Repo` that is not an absolute path), nothing is written.
+- The states are snapshots of what you wrote in the file, not live checks.
 
 ## Dev server ports
 
@@ -377,20 +394,18 @@ Limits: the command reserves numbers only. It does not check whether another pro
 
 ## Benchmark runner
 
-**Owner decision: dedicated model experiments are deferred, with no additional spend or quota approved.** Do not invoke live benchmarks or launch comparison trials now. Preserve existing work artifacts where authorized. See the [review-first experiment plan](REVIEW_FIRST_EXPERIMENTS.md) for the future artifact-first mode; it is not implemented. The commands below document existing capability, not permission to run it.
-
 `benchmark` runs the same project tasks across model/effort pairs and records each run as a verified outcome.
 
 ```sh
-node src/cli.mjs benchmark <config>                 # dry run: matrix, skips, limit check; nothing written
-node src/cli.mjs benchmark <config> --check         # validate the tasks with no worker
-node src/cli.mjs benchmark <config> --fake benchmarks/fake-worker.mjs --ledger /tmp/fake-ledger.json
-node src/cli.mjs benchmark <config> --live --confirmed --models haiku --efforts low --task cost-pressure
+node src/cli.mjs benchmark <config> --tasks tasks.json                 # dry run: matrix, skips, limit check; nothing written
+node src/cli.mjs benchmark <config> --tasks tasks.json --check         # validate the tasks with no worker
+node src/cli.mjs benchmark <config> --tasks tasks.json --fake benchmarks/fake-worker.mjs --ledger /tmp/fake-ledger.json
+node src/cli.mjs benchmark <config> --tasks tasks.json --live --confirmed --models haiku --efforts low --task add-two
 ```
 
 - **Matrix:** every registry entry whose ID is, or starts with, one of `astra`, `terra`, `luna`, `fable`, `opus`, `sonnet`, `haiku`, `hydrogen`, `neon` (change with `--models`; narrow with `--efforts` and `--task`). Names absent from the registry are reported as `unsupported`. Efforts are the ones the registry lists. `available: false` entries are included, because the benchmark is how they are evaluated.
-- **Gates:** live runs need host-verified settings. Premium entries need `--premium-reason "…"`. Opus above low effort never runs in a benchmark (owner cap; only an owner choice reaches it). Fable at medium effort or higher runs only on `complex`, `debugging` or `rescue` tasks, and then only with that reason. The whole matrix must fit the ledger limits and model quotas before anything starts. Before each live run, a provider at or below its reserve is skipped. `--live` also needs `--confirmed`: it spends plan quota and needs the owner's approval.
-- **Tasks:** `benchmarks/tasks.json` (or `--tasks`) names a `base` commit, a `reference` commit, the acceptance test files taken from the reference, and the commands to run. `restore` lists the test directories reset to trusted copies. The regression command must print TAP. Run `--check` after editing: each task must fail at `base` and pass at `reference` with no regressions.
+- **Gates:** live runs need host-verified settings. Premium entries (`premium: true`) need `--premium-reason "…"`. Entries above a `profile.effortCaps` limit are skipped (see [effort caps](#effort-caps-profileeffortcaps)). The whole matrix must fit the ledger limits and model quotas before anything starts. Before each live run, a provider at or below its reserve is skipped. `--live` also needs `--confirmed`: it spends plan quota, so confirm the matrix first.
+- **Tasks:** `--tasks <file>` is required; there is no default tasks file. `benchmarks/tasks.example.json` shows the format: a `repo` (resolved against the tasks file's folder; defaults to its parent folder) and a list of `tasks`, each with an `id`, a `workload`, a `prompt`, a `base` commit, a `reference` commit, `acceptance` (`files` and `command`) and `regression` (`command` and `restore`). Each task names a `base` commit, a `reference` commit, the acceptance test files taken from the reference, and the commands to run. `restore` lists the test directories reset to trusted copies. The regression command must print TAP. Run `--check` after editing: each task must fail at `base` and pass at `reference` with no regressions.
 - **Isolation:** each task's base tree is copied into a temporary one-commit repository, and every run gets a new git worktree of it, so a worker sees no later history and cannot change the real repository's refs. This is not an OS sandbox.
 - **Workers:** headless `claude -p`, `codex exec` or `agy --print`, started directly rather than through Orca so token usage can be read. `GIT_*` and `ORCA_*` variables and API keys are removed from their environment (so a run started from a git hook cannot touch that repository). A run stops at `--timeout-minutes` (default 15), which counts as a failure.
 - **Recorded:** `success` (acceptance tests pass), `durationMs` (worker wall time), `tokens` and `reportedCostMicros` when the CLI reports them, `quotaFraction` when the 5-hour usage visibly rose, `costPerSuccessMicros`, `humanInterventionCount` (always 0: headless workers get no help; Claude's refused permission requests are listed in `worker.log` and are not counted) and `regressionsIntroduced` (tests passing at base that no longer pass). `actualMicros` stays the registry estimate, marked `costBasis: "estimate"`.
@@ -400,7 +415,7 @@ node src/cli.mjs benchmark <config> --live --confirmed --models haiku --efforts 
 
 ### Orca provider-limit escalation
 
-When Orca reports an escalation with `failureKind: "usageLimitReached"`, `resetsAt` and `continuesAt`, the coordinator should record the provider limit and cooldown, then retry the same task with `orca orchestration worker-start --task <task-id> --retry-of <failed-dispatch> --agent <available-agent>`. The `failover <config> <failure.json>` command records a provider-limit event and prints an advisory retry command; it does not launch or reserve the replacement worker. For a [pinned bot](#bot-pins) the command is the pinned model and effort, or `failover` fails. Recheck current policy, host verification, cash, budget and effective model/effort through the normal authorized dispatch path before using a retry. The helper is not a substitute for those checks. Existing long-lived bots cannot be rebound through the available `orca bot` commands; see [the Orca requirement](PROVIDER_FAILOVER_ORCA_REQUIREMENT.md).
+When Orca reports an escalation with `failureKind: "usageLimitReached"`, `resetsAt` and `continuesAt`, the coordinator should record the provider limit and cooldown, then retry the same task with `orca orchestration worker-start --task <task-id> --retry-of <failed-dispatch> --agent <available-agent>`. The `failover <config> <failure.json>` command records a provider-limit event and prints an advisory retry command; it does not launch or reserve the replacement worker. For a [pinned bot](#bot-pins) the command is the pinned model and effort, or `failover` fails. Recheck current policy, host verification, cash, budget and effective model/effort through the normal authorized dispatch path before using a retry. The helper is not a substitute for those checks. Existing long-lived bots cannot be rebound through the available `orca bot` commands.
 
 ## Corp-managed worker admission
 

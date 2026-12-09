@@ -60,28 +60,30 @@ test('strict example policy: hard work leads with non-premium models; big guns n
   assert.throws(()=>route({...task,escalationReason:'x'.repeat(501)},profile,registry,budget),/escalation/);
   // Advice cannot pull a premium model into routine work.
   assert.equal(route({...task,function:'coding',workload:'routine',minStrength:1},profile,registry,budget,{modelId:'opus-5.5-low',confidence:1}).model.id,'terra-medium');
-  // Owner cap: hard coding opens Opus at low effort only, without a per-task reason; the workload is recorded.
+  // Hard coding opens Opus Low, without a per-task reason; the workload is recorded.
   const rescue=route({...task,function:'coding',workload:'rescue'},profile,registry,budget);
   assert.equal(rescue.model.id,'opus-5.5-low');assert.equal(rescue.escalationReason,'premium workload: coding/rescue');
   assert.equal(route({...task,function:'coding',workload:'debugging'},profile,registry,budget).model.id,'opus-5.5-low');
   assert.equal(route({...task,function:'coding',workload:'complex'},profile,registry,budget).model.id,'opus-5.5-low');
-  // With Opus Medium enabled by an operator, hard work still never reaches it.
+  // With Opus Medium enabled by an operator, an effort cap keeps hard work off it.
   const medOn=registry.map(m=>m.id==='opus-5.5-medium'?{...m,available:true}:m);
-  assert.equal(route({...task,function:'coding',workload:'complex',escalationReason:'hard'},{...profile,workloads:{...profile.workloads,coding:{...profile.workloads.coding,complex:[['opus-5.5-medium'],...profile.workloads.coding.complex]}}},medOn,budget).model.id,'opus-5.5-low');
+  assert.equal(route({...task,function:'coding',workload:'complex',escalationReason:'hard'},{...profile,effortCaps:{opus:'low'},workloads:{...profile.workloads,coding:{...profile.workloads.coding,complex:[['opus-5.5-medium'],...profile.workloads.coding.complex]}}},medOn,budget).model.id,'opus-5.5-low');
   // When Claude is low, hard coding falls to the Codex/Gemini peers.
   assert.equal(route({...task,function:'coding',workload:'debugging'},{...profile,providerCapacity:{claude:.05,codex:.8}},registry,budget).model.id,'sol-medium');
   // Easy coding never reaches Opus.
   assert.equal(route({...task,function:'coding',workload:'routine',minStrength:3},profile,registry,budget).model.id,'terra-medium');
 });
-test('owner cap: Opus is offered only at low effort, even with a stated reason',()=>{
+test('an effort cap offers Opus only at low effort, even with a stated reason',()=>{
   const opus=(id,fields)=>({id,agent:'claude',modelId:'claude-opus-5-5',available:true,premium:true,quota:5,costMicros:10,capabilities:['coding'],strength:5,contextTokens:1000,...fields});
-  const prof={allowedFunctions:['coding'],functions:{coding:['opus-5.5-medium','opus-5.5-high','api-opus']},minConfidence:.85};
+  const prof={allowedFunctions:['coding'],functions:{coding:['opus-5.5-medium','opus-5.5-high','api-opus']},minConfidence:.85,effortCaps:{opus:'low'}};
   const task={function:'coding',minStrength:1,contextTokens:500,escalationReason:'cross-repo design'};
   const budget={micros:100,calls:3};
   const above=[opus('opus-5.5-medium',{effort:'medium'}),opus('opus-5.5-high',{effort:'high'}),opus('api-opus',{agent:'opencode',modelId:'anthropic/claude-opus-5-5'})];
   assert.equal(route(task,prof,above,budget).status,'blocked');
   const withLow={...prof,functions:{coding:[...prof.functions.coding,'opus-5.5-low']}};
   assert.equal(route(task,withLow,[...above,opus('opus-5.5-low',{effort:'low'})],budget).model.id,'opus-5.5-low');
+  // With no cap configured, nothing is capped.
+  assert.equal(route(task,{...prof,effortCaps:undefined},above,budget).status,'selected');
 });
 
 test('example config ships Opus above low disabled, Fable and Astra disabled, and never routes premium outside opened workloads without a reason',async()=>{

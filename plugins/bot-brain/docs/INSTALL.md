@@ -22,4 +22,4 @@ Run live Orca receipt smoke tests on the installed version and live Jev calls wi
 
 ## Optional Corp-managed mode
 
-See [Corp-managed admission](CORP_ADMISSION.md) before enabling the optional worker-launch guard. Upgrade Corp and Brain together. Native jobs are not intercepted; existing standalone configurations are unchanged.
+See [Corp-managed admission](CORP_ADMISSION.md) before enabling the optional worker-launch guard. Corp is a separate tool that is not included in this repository; skip this section if you do not use it. Native jobs are not intercepted; existing standalone configurations are unchanged.

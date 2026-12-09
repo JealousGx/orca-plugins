@@ -1,5 +1,5 @@
 // The owner's model routing controls: what each kind of work would get now, and validated changes.
-// Dashboards call these through `cli.mjs routing`; it never edits the config itself.
+// Dashboards call these through `cli.mjs routing`; they never edit the config themselves.
 import {copyFileSync,existsSync,renameSync,writeFileSync} from 'node:fs';
 import {candidateTiers,modelBlock,isHostVerified,ownerChoice} from './brain.mjs';
 import {plan} from './runtime.mjs';
@@ -9,10 +9,10 @@ import {USAGE_PROVIDERS} from './providers.mjs';
 const premiumReason=(profile,fn,workload)=>Array.isArray(profile.premiumWorkloads?.[fn])&&profile.premiumWorkloads[fn].includes(workload)?'premium workload':null;
 
 // Why the model cannot run right now as the owner's choice for this work, after the fixed limits, or null.
-// Choosing a model lifts the Opus cap and the owner-only provider rule, so neither greys out an option.
+// Choosing a model lifts effort caps and the owner-only provider rule, so neither greys out an option.
 function blockedNow(m,task,profile,state,budget){
   if(!isHostVerified(m))return 'not set up on this machine';
-  const fixed=modelBlock(m,task,budget,{reason:premiumReason(profile,task.function,task.workload),chosen:m.id});
+  const fixed=modelBlock(m,task,budget,{reason:premiumReason(profile,task.function,task.workload),chosen:m.id,effortCaps:profile.effortCaps});
   if(fixed)return fixed;
   if(profile.excludedProviders?.includes(m.agent))return `${m.agent} is turned off`;
   const q=quotaBlock(state,m.agent,profile.capacityReserve);
@@ -36,8 +36,8 @@ export function routingView({profile,registry,state,limits}){
         const m=registry.find(x=>x.id===id);
         if(!m)return {id,usable:false,why:'not in the model list'};
         const why=blockedNow(m,task,profile,state,budget);
-        // Usable as a choice, but skipped by automatic picks (the Opus cap or an owner-only provider).
-        const onlyByChoice=why?null:modelBlock(m,task,budget,{reason:premiumReason(profile,fn,workload),ownerOnly:profile.ownerOnlyProviders});
+        // Usable as a choice, but skipped by automatic picks (an effort cap or an owner-only provider).
+        const onlyByChoice=why?null:modelBlock(m,task,budget,{reason:premiumReason(profile,fn,workload),ownerOnly:profile.ownerOnlyProviders,effortCaps:profile.effortCaps});
         return {id,agent:m.agent,modelId:m.modelId,effort:m.effort??null,usable:!why,why,inList:tiers.has(id),...(onlyByChoice?{onlyByChoice}:{})};
       });
       const listed=options.filter(o=>o.inList);
@@ -80,7 +80,7 @@ export function drainWords(d){
   return `${d.modelId}: one run uses about ${pct(d.estimate)} of ${where} (middle of its measured runs for this work); ${left}${reserve}`;
 }
 
-// The Opus cap and owner-only providers limit automatic picks, not what may be turned on or chosen.
+// Effort caps and owner-only providers limit automatic picks, not what may be turned on or chosen.
 function turnOnBlock(m){
   if(!isHostVerified(m))return 'not set up on this machine';
   return null;

@@ -1,13 +1,12 @@
 // The company's project list: one row per project, kept in company.db beside company memory. Every bot can read it.
 import {readFileSync} from 'node:fs';
-import {homedir} from 'node:os';
 import {isAbsolute, join} from 'node:path';
 import {parseArgs} from 'node:util';
 import {botName, callingBot, defaultDataDir, refuseSecrets, readStore, requireHomeChat, writeStore} from './shared.mjs';
 
 const fields = ['repo', 'manager', 'priority', 'state'];
 const commands = {add: fields, update: fields, list: [], seed: []};
-const usage = 'Usage: projects add <project> | projects update <project> | projects list | projects seed; ' +
+const usage = 'Usage: projects add <project> | projects update <project> | projects list | projects seed <file>; ' +
   'add and update take [--repo <absolute path>] [--manager <name>] [--priority top] [--state <text>]; an empty value clears a field';
 const schema = `
   CREATE TABLE IF NOT EXISTS company_projects (
@@ -21,12 +20,6 @@ const schema = `
     updated_at TEXT NOT NULL
   ) STRICT
 `;
-
-// PROJECTS.md rows that describe the same work as portfolio repositories. Each row's status is added to those
-// repositories' state, so the repository entries carry it and no duplicate entry is made.
-const rowRepositories = new Map([
-  ['Example Game', ['games/example-game']],
-]);
 
 const now = () => new Date().toISOString();
 const blankToNull = value => value === '' ? null : value;
@@ -91,42 +84,29 @@ const readText = (path, label) => {
   }
 };
 
-// Builds every seed entry before anything is written, so a bad source writes nothing.
-function seedEntries(sources) {
-  const portfolio = tableRows(readText(sources.portfolio, 'portfolio list'), 'portfolio list',
-    ['Project', 'Manager', 'Priority', 'State']);
-  const rows = tableRows(readText(sources.projects, 'PROJECTS.md'), 'PROJECTS.md', ['Project', 'Status']);
-  const repositories = new Map();
-  for (const row of portfolio) {
-    if (repositories.has(row.Project)) throw Error(`portfolio list: ${row.Project} appears twice`);
-    repositories.set(row.Project, {
-      project: row.Project,
-      repo: join(sources.repositories, row.Project),
-      manager: blankToNull(row.Manager === 'none found' ? '' : row.Manager),
-      // The portfolio list ranks the owner's priority projects 1, 2 or 3 and leaves the rest not ranked.
-      priority: /^\d+$/.test(row.Priority) ? 'top' : null,
-      state: row.State,
-    });
+// Builds every seed entry before anything is written, so a bad file writes nothing. The file's first Markdown
+// table with a Project column is read; Repo (an absolute path), Manager, Priority (top, or a rank such as 1) and
+// State are optional columns.
+function seedEntries(file) {
+  const entries = [];
+  const seen = new Set();
+  for (const row of tableRows(readText(file, 'project list'), 'project list', ['Project'])) {
+    const project = oneLine(row.Project ?? '', 'Project');
+    if (!project) throw Error('project list: a row has no Project');
+    if (seen.has(project)) throw Error(`project list: ${project} appears twice`);
+    seen.add(project);
+    const repo = blankToNull(oneLine(row.Repo ?? '', 'Repo'));
+    if (repo && !isAbsolute(repo)) throw Error(`project list: ${project} needs an absolute Repo path`);
+    const priority = (row.Priority ?? '').trim();
+    entries.push({project, repo, manager: blankToNull(oneLine(row.Manager ?? '', 'Manager')),
+      priority: priority === 'top' || /^\d+$/.test(priority) ? 'top' : null, state: blankToNull(oneLine(row.State ?? '', 'State'))});
   }
-  const statuses = new Map(rows.map(row => [row.Project, row.Status]));
-  for (const [name, keys] of rowRepositories) {
-    if (!statuses.has(name)) continue;
-    for (const key of keys) {
-      const entry = repositories.get(key);
-      if (!entry) throw Error(`PROJECTS.md row "${name}" names ${key}, which the portfolio list does not have`);
-      entry.state = [entry.state, `PROJECTS.md: ${statuses.get(name)}`].filter(Boolean).join('; ');
-    }
-  }
-  const unmatched = rows.filter(row => !rowRepositories.has(row.Project)).map(row => ({
-    project: row.Project, repo: null, manager: null, priority: null, state: row.Status,
-  }));
-  const entries = [...repositories.values(), ...unmatched];
   refuseSecrets(...entries.flatMap(entry => [entry.manager, entry.state]));
   return entries;
 }
 
-function seed(path, sources) {
-  const entries = seedEntries(sources);
+function seed(path, file) {
+  const entries = seedEntries(file);
   return writeStore(path, schema, db => {
     const insert = db.prepare(`INSERT INTO company_projects (project, repo, manager, priority, state, updated_by, updated_at)
       VALUES (?, ?, ?, ?, ?, 'seed', ?) ON CONFLICT (project) DO NOTHING`);
@@ -140,16 +120,11 @@ function seed(path, sources) {
   });
 }
 
-export async function projectsCommand(args, {dataDir = defaultDataDir(), runner, homeDir = homedir(), sources} = {}) {
+export async function projectsCommand(args, {dataDir = defaultDataDir(), runner} = {}) {
   const [command, ...rest] = args;
   if (args.length === 0 || (args.length === 1 && command === '--help')) return {usage};
   if (!Object.hasOwn(commands, command)) throw Error(usage);
   const path = join(dataDir, 'company.db');
-  const paths = sources ?? {
-    projects: join(homeDir, 'Projects', 'PROJECTS.md'),
-    portfolio: join(homeDir, '.orca', 'bots', 'project-manager', 'projects.md'),
-    repositories: join(homeDir, 'Projects'),
-  };
 
   if (command === 'list') {
     if (rest.length) throw Error(usage);
@@ -158,8 +133,8 @@ export async function projectsCommand(args, {dataDir = defaultDataDir(), runner,
     return {projects};
   }
   if (command === 'seed') {
-    if (rest.length) throw Error(usage);
-    return seed(path, paths);
+    if (rest.length !== 1 || !isAbsolute(rest[0])) throw Error(usage + '; seed needs the absolute path to a Markdown file');
+    return seed(path, rest[0]);
   }
 
   let parsed;

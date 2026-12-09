@@ -9,7 +9,7 @@ import {join,dirname,resolve,isAbsolute,normalize} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
 import {Store,employeeCap,whenUnlocked} from './store.mjs';
-import {isHostVerified,opusAboveLow} from './brain.mjs';
+import {isHostVerified,effortCapBlock} from './brain.mjs';
 import {learningMeta} from './learning.mjs';
 import {usageSnapshot,sessionDrain} from './runtime.mjs';
 import {readCapacity} from './capacity.mjs';
@@ -19,9 +19,7 @@ import {quotaBlock,noteQuotaError,withAntigravityUsage} from './quota.mjs';
 const exec=promisify(execFile);
 export const BENCHMARK_MODELS=['astra','terra','luna','fable','opus','sonnet','haiku','hydrogen','neon'];
 const EFFORTS=['low','medium','high','xhigh','max'];
-const HARD_WORKLOADS=['complex','debugging','rescue'];
 const EMPLOYEE='benchmark';
-const defaultTasks=join(dirname(fileURLToPath(import.meta.url)),'..','benchmarks','tasks.json');
 
 // Match a requested model name against the configured registry; efforts are whatever the registry lists.
 export function modelPairs(registry,names=BENCHMARK_MODELS){
@@ -35,23 +33,22 @@ export function modelPairs(registry,names=BENCHMARK_MODELS){
 }
 
 // Why a pair may not run a task, or null. Live runs also need host-verified settings.
-export function skipReason({name,model,effort},task,{premiumReason,live=false}={}){
-  if(opusAboveLow({...model,effort}))return 'Opus runs at low effort only (owner cap)';
-  const restricted=/opus|fable/i.test(`${name} ${model.id} ${model.modelId}`)&&effort!=='low';
-  if(restricted&&!HARD_WORKLOADS.includes(task.workload))return 'Opus and Fable at medium effort or higher never run routine work';
-  if((restricted||model.premium===true)&&!premiumReason)return 'premium entry needs --premium-reason';
+export function skipReason({model,effort},task,{premiumReason,live=false,effortCaps}={}){
+  const capped=effortCapBlock({...model,effort},effortCaps);
+  if(capped)return capped;
+  if(model.premium===true&&!premiumReason)return 'premium entry needs --premium-reason';
   if(live&&!isHostVerified(model))return 'host model ID not verified in config';
   if(!['claude','codex','antigravity'].includes(model.agent)&&live)return 'no headless adapter for agent '+model.agent;
   return null;
 }
 
-export function planMatrix({registry,tasks,models,efforts,premiumReason,live}){
+export function planMatrix({registry,tasks,models,efforts,premiumReason,live,effortCaps}){
   const {pairs,unsupported}=modelPairs(registry,models);
   const runs=[],skipped=[];
   for(const pair of pairs){
     if(efforts&&!efforts.includes(pair.effort))continue;
     for(const task of tasks){
-      const reason=skipReason(pair,task,{premiumReason,live});
+      const reason=skipReason(pair,task,{premiumReason,live,effortCaps});
       if(reason)skipped.push({modelId:pair.model.id,taskId:task.id,reason});else runs.push({pair,task});
     }
   }
@@ -74,7 +71,8 @@ export function limitProblems(runs,store){
 }
 
 const safePath=p=>typeof p==='string'&&p&&!isAbsolute(p)&&!normalize(p).startsWith('..');
-export function loadTasks(path=defaultTasks){
+export function loadTasks(path){
+  if(!path)throw Error('Name a benchmark tasks file with --tasks; see benchmarks/tasks.example.json');
   const {tasks}=JSON.parse(readFileSync(path,'utf8'));
   const strings=v=>Array.isArray(v)&&v.length>0&&v.every(x=>typeof x==='string'&&x);
   const commit=v=>typeof v==='string'&&/^[0-9a-f]{7,40}$/.test(v);
@@ -353,7 +351,7 @@ export async function runBenchmark({runs,store,profile,worker,outDir,premiumReas
   return {runId,outDir,ledger:store.path,...(keep?{worktrees:root}:{}),pairs:report.map(({results,...x})=>x),skipped};
 }
 
-const USAGE='benchmark <config> [--tasks file] [--task ids] [--models names] [--efforts levels] [--premium-reason text] [--check | --live --confirmed | --fake script --ledger path] [--out dir] [--timeout-minutes n] [--keep]';
+const USAGE='benchmark <config> --tasks file [--task ids] [--models names] [--efforts levels] [--premium-reason text] [--check | --live --confirmed | --fake script --ledger path] [--out dir] [--timeout-minutes n] [--keep]';
 export async function benchmarkCommand({config,args,readAccounts}){
   const text={type:'string'},flag={type:'boolean'};
   let values;
@@ -381,7 +379,7 @@ export async function benchmarkCommand({config,args,readAccounts}){
   if(values.fake&&(!values.ledger||resolve(values.ledger)===resolve(config.statePath)))throw Error('--fake needs --ledger pointing somewhere other than the configured ledger');
   if(values.live&&!values.confirmed)throw Error('Live benchmarks spend plan quota; add --confirmed once the owner has approved this matrix');
   const store=new Store(statePath,config.limits,{providers:providersOf(config.registry)});
-  const matrix=planMatrix({registry:config.registry,tasks,models:list(values.models),efforts:list(values.efforts),premiumReason,live:Boolean(values.live)});
+  const matrix=planMatrix({registry:config.registry,tasks,models:list(values.models),efforts:list(values.efforts),premiumReason,live:Boolean(values.live),effortCaps:config.profile.effortCaps});
   if(!values.live&&!values.fake){
     const notVerified=matrix.runs.filter(r=>!isHostVerified(r.pair.model)).map(r=>r.pair.model.id);
     return {status:'dry run: no workers started, ledger untouched',tasks:tasks.map(t=>t.id),runs:matrix.runs.length,

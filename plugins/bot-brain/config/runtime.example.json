@@ -601,11 +601,7 @@
       "exploreEvery": 10
     },
     "providerCapacity": {},
-    "capacityReserve": {
-      "codex": 0.2,
-      "claude": 0.1,
-      "antigravity": 0.1
-    },
+    "capacityReserve": {"codex": 0.1, "claude": 0.1, "antigravity": 0.1},
     "liveCapacity": true,
     "unknownCapacity": 0.25,
     "premiumWorkloads": {

@@ -1,0 +1,20 @@
+{
+  "repo": "/absolute/path/to/a/repository",
+  "tasks": [
+    {
+      "id": "add-two",
+      "workload": "routine",
+      "base": "0000000",
+      "reference": "1111111",
+      "prompt": "Add and export a function two() from math.mjs that returns 2.",
+      "acceptance": {
+        "files": ["test/two.test.mjs"],
+        "command": ["node", "--test", "test/two.test.mjs"]
+      },
+      "regression": {
+        "command": ["node", "--test", "--test-reporter=tap"],
+        "restore": ["test"]
+      }
+    }
+  ]
+}
