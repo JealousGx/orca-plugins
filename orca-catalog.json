@@ -1,0 +1,56 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-catalog.v2.schema.json",
+  "catalogVersion": 2,
+  "name": "JealousGx Orca Plugins",
+  "owner": "JealousGx",
+  "plugins": [
+    {
+      "id": "jealousgx.bot-brain",
+      "source": {
+        "kind": "git",
+        "url": "https://github.com/JealousGx/orca-plugins.git",
+        "ref": "main",
+        "path": "plugins/bot-brain"
+      },
+      "description": "Run bots as a company: model and effort routing, budgets, a decisions inbox and Company HQ, a command center in Orca's sidebar.",
+      "categories": [
+        "productivity"
+      ],
+      "releases": [
+        {
+          "version": "0.3.0",
+          "commit": "a413163818acad40e1e1dccb14f69a7b8c713911",
+          "contentHash": "92d2110116f03f91b731de2ccfc2ac97a5d8faf31b8b6a61a54c5a348575133f",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.291",
+          "name": "Bot Brain",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Company HQ"
+            },
+            {
+              "kind": "panels",
+              "name": "Bot Brain"
+            },
+            {
+              "kind": "customEditors",
+              "name": "Company HQ",
+              "detail": ".companyhq"
+            }
+          ],
+          "capabilities": [
+            "settings:own"
+          ],
+          "fileTypes": [
+            "companyhq"
+          ],
+          "editorFileTypes": [
+            "companyhq"
+          ],
+          "license": "MIT"
+        }
+      ]
+    }
+  ]
+}
