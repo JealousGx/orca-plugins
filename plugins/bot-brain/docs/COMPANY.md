@@ -2,7 +2,7 @@
 
 This guide sets up a small company inside Orca: an owner (you), a CEO bot, executive bots that each run a department, and short-lived workers that do the actual jobs. Bot Brain picks each worker's model and keeps the budget; **Company HQ** shows the whole company in Orca's sidebar.
 
-You can stop at any step. Steps 1–4 give you working executive bots. Step 5 (signed orders through Orca Corp) is optional.
+You can stop at any step. Steps 1–4 give you working executive bots. Step 5 (the personnel register and signed mandates) is optional.
 
 ## How it fits together
 
@@ -10,7 +10,7 @@ You can stop at any step. Steps 1–4 give you working executive bots. Step 5 (s
 |---|---|
 | **Orca** | The bots, their chats, workers, worktrees and messages. |
 | **Bot Brain** (this plugin) | Which model and effort each worker gets, call and spend limits, the ledger, projects, shared memory, the work tracker, the decisions inbox and Company HQ. |
-| **Orca Corp** (optional) | Who may order whom: the personnel register, owner-signed orders and manager mandates. |
+| **Personnel register and mandates** (optional) | Who may order whom: the personnel register and owner-signed manager mandates, built into Bot Brain. See [ORG_AND_MANDATES.md](ORG_AND_MANDATES.md). |
 | **You** | Goals, approvals, money, publishing and anything that cannot be undone. |
 
 The example org:
@@ -94,7 +94,7 @@ HQ then shows **Acme HQ** and flags a seat whose bot is missing. Orca does not e
 | **People** | Every employee, with a detail page and a message box per executive. |
 | **Departments** | Each executive and the team that reports to them. |
 | **Projects** | The company project list. |
-| **Authority** | The chain of command, mandates and orders (when Corp is set up). |
+| **Authority** | The chain of command, mandates and orders (when the register and mandates are set up). |
 
 **Needs you** lists, most urgent first: open decisions, a plan down to its reserve, missing bots, employees near their call cap, mandates that are expiring or invalid, overdue orders and stale worker picks.
 
@@ -110,15 +110,15 @@ node $BRAIN decide ask "Charge monthly or yearly?" --option Monthly --option Yea
 
 The question appears at the top of **Needs you**. Answer it there (or with `decide answer <id> "<answer>"` from your own terminal) and the bot gets the answer in its chat. A bot cannot answer a decision.
 
-## 5. Signed orders with Orca Corp (optional)
+## 5. Personnel register and signed mandates (optional)
 
-Without Corp, executives start workers directly through Bot Brain, limited by Brain's budgets and caps. Corp adds a formal chain of command: who may order whom, proven by your signature.
+Without this step, executives start workers directly through Bot Brain, limited by Brain's budgets and caps. The register and mandates add a formal chain of command: who may order whom, proven by your signature. Bot Brain has its own independent, file-compatible implementation of them (`org` and `mandate` commands); Orca Corp is no longer required.
 
 - **Personnel register**: each employee with a manager and a kind. Only `line` employees can manage, and coding needs a `line` assignee.
 - **Owner key**: you generate it and keep it. Bots never hold it.
-- **Mandates**: your signed permission slip for one manager. It lists whom the manager may order, which kinds of work, how many sub-orders in total, and an expiry. Corp checks every sub-order against it and records it, so the Auditor and HQ can show who authorized what. Renew a mandate by signing a new one with a new ID before it expires; revoke one with a signed revocation.
+- **Mandates**: your signed permission slip for one manager. It lists whom the manager may order, which kinds of work, how many sub-orders in total, and an expiry. A mandate is checked and recorded when a sub-order uses it, so the Auditor and HQ can show who authorized what. Renew a mandate by signing a new one with a new ID before it expires; revoke one with a signed revocation.
 
-Set `company.corpConfig` (default `~/.config/orca-corp/corp.json`) and `company.corpDir` if Corp lives somewhere else, and HQ will verify each mandate's signature with Corp's own code and show the chain of command.
+Set `company.corpConfig` (default `~/.config/orca-corp/corp.json`, kept for compatibility with existing data) if the file lives somewhere else, and HQ will verify each mandate's signature with Bot Brain's own code and show the chain of command. Commands and file locations are in [ORG_AND_MANDATES.md](ORG_AND_MANDATES.md).
 
 ## Using it day to day
 
@@ -130,4 +130,4 @@ Set `company.corpConfig` (default `~/.config/orca-corp/corp.json`) and `company.
 
 ## Privacy
 
-Keep company-specific files out of Git. The plugin's `.gitignore` already ignores `config/*.local.json` and `config/souls/`; your Corp keys, mandates and the personnel register live outside the repository.
+Keep company-specific files out of Git. The plugin's `.gitignore` already ignores `config/*.local.json` and `config/souls/`; your owner keys, mandates and the personnel register live outside the repository.

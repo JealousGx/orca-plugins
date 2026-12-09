@@ -1,4 +1,5 @@
 import {readFileSync,rmSync,writeFileSync,renameSync} from 'node:fs';
+import {isAbsolute,dirname,join} from 'node:path';
 import {hostname} from 'node:os';
 import {Store,whenUnlocked} from './store.mjs';
 import {launch,pickStart,attachPick,effectiveEmployee,collect,verifyOutcome,broker,orca,reconcileLaunch,prSettleMs} from './runtime.mjs';
@@ -21,6 +22,9 @@ import {assertPickNames} from './brain.mjs';
 import {pinFor} from './pins.mjs';
 import {routingView,usageView,applyRoutingChange,writeConfig,parseRoutingArgs} from './routing.mjs';
 import {callingBot} from './shared.mjs';
+import {readRegister,listEmployees,enrollInFile} from './org.mjs';
+import {keygen,signMandate,verifyMandate,signRevocation,revokeMandate} from './mandates.mjs';
+import {readMandates} from './company.mjs';
 import {validateCorpAdmission,checkCorpAdmission,denyManagedAlternative} from './corp-admission.mjs';
 const [command,...args]=process.argv.slice(2);
 const [configPath,inputPath,...flags]=args;
@@ -52,7 +56,68 @@ function collectOptions(args){
   if(options.all&&options.owner!==undefined)throw Error('Use either --owner or --all, not both');
   return options;
 }
+// org and mandate commands read corp.json only for ownerPublicKey, personnelPath and stateDir (absolute paths).
+// The key passphrase comes from the CORP_KEY_PASSPHRASE environment variable and is never a flag or output.
+function corpSettings(path,needs){
+  const corp=read(path),out={mandatesDir:join(dirname(path),'mandates')};
+  for(const key of needs){
+    if(typeof corp[key]!=='string'||!isAbsolute(corp[key]))throw Error(`${path}: ${key} must be an absolute path`);
+    out[key]=corp[key];
+  }
+  return out;
+}
+function enrollFlags(flags){
+  const names={'--manager':'manager','--kind':'kind','--department':'department','--role':'role'},input={};
+  for(let i=0;i<flags.length;i++){
+    const key=names[flags[i]],value=flags[++i];
+    if(!key||!value?.trim()||value.startsWith('--')||input[key]!==undefined)throw Error('Usage: org enroll <corp.json> <id> <name> [--manager id] [--kind line|staff|advisor] [--department d] [--role r]');
+    input[key]=value;
+  }
+  return input;
+}
+async function orgCommand(args){
+  const [sub,corpPath,...rest]=args;
+  if(sub==='list'&&corpPath&&!rest.length){
+    const {personnelPath}=corpSettings(corpPath,['personnelPath']);
+    return listEmployees(readRegister(personnelPath));
+  }
+  if(sub==='enroll'&&corpPath&&rest.length>=2){
+    const [id,name,...flags]=rest,{personnelPath}=corpSettings(corpPath,['personnelPath']);
+    return {status:'enrolled',employee:enrollInFile(personnelPath,{id,name,...enrollFlags(flags)},{create:false})};
+  }
+  throw Error('Usage: org list <corp.json> | org enroll <corp.json> <id> <name> [--manager id] [--kind line|staff|advisor] [--department d] [--role r]');
+}
+async function mandateCommand(args){
+  const [sub,first,...rest]=args;
+  if(sub==='keygen'&&first&&!rest.length)return {status:'created',...keygen(first)};
+  if(sub==='list'&&first&&!rest.length){
+    const c=corpSettings(first,['ownerPublicKey','stateDir']);
+    const list=await readMandates({mandatesDir:c.mandatesDir,publicKey:c.ownerPublicKey,stateDir:c.stateDir});
+    return list.map(({id,manager,signature,revoked,expiresAt})=>({id,manager,signature,revoked,expiresAt}));
+  }
+  const pem=()=>readFileSync(corpSettings(first,['ownerPublicKey']).ownerPublicKey,'utf8');
+  if(sub==='verify'&&first&&rest.length===1){
+    const m=verifyMandate(read(rest[0]),pem());
+    return {id:m.id,manager:m.manager,signature:'signed',expiresAt:m.expiresAt};
+  }
+  if(sub==='sign'&&first&&rest.length===2){
+    const [draftPath,keyPath]=rest,publicKey=pem();
+    const envelope=signMandate(read(draftPath),keyPath);
+    verifyMandate(envelope,publicKey);
+    const out=draftPath.replace(/\.json$/,'')+'.signed.json';
+    writeFileSync(out,JSON.stringify(envelope,null,2)+'\n',{flag:'wx',mode:0o600});
+    return {status:'signed',id:envelope.mandate.id,file:out};
+  }
+  if(sub==='revoke'&&first&&rest.length===2){
+    const [docPath,keyPath]=rest,c=corpSettings(first,['ownerPublicKey','stateDir']);
+    const doc=revokeMandate(c.stateDir,signRevocation(read(docPath),keyPath),readFileSync(c.ownerPublicKey,'utf8'));
+    return {status:'revoked',mandateId:doc.mandateId};
+  }
+  throw Error('Usage: mandate keygen <dir> | list <corp.json> | verify <corp.json> <signed.json> | sign <corp.json> <draft.json> <private.pem> | revoke <corp.json> <revocation.json> <private.pem>');
+}
 async function main() {
+ if(command==='org') return orgCommand(args);
+ if(command==='mandate') return mandateCommand(args);
  if(command==='memory') return memoryCommand(args);
  if(command==='work') return workCommand(args);
  if(command==='projects') return projectsCommand(args);
@@ -221,7 +286,7 @@ async function main() {
  else if(command==='settle') {if(!flags.includes('--confirmed'))throw Error('Confirm actual usage and dispatch outcome first');const x=read(inputPath);result=store.settle(x.id,x.actualMicros,x.outcome);}
  else if(command==='reconcile') {if(!flags.includes('--confirmed'))throw Error('Confirm dispatch outcome first');result=await reconcileLaunch({store,registry:config.registry,id:inputPath});}
  else if(command==='rollover'){if(inputPath!=='--confirmed'||flags.length)throw Error('Confirm all reservations and provider reset before rollover');result=store.rollover();}
- else throw Error('Commands: decide, discover, pick, routing, failover, attach, release, handoff-save, handoff-read, report-save, report-read, memory, work, projects, port,benchmark, route, launch, collect, verify, status, doctor, message, context, compress, settle, reconcile, rollover, exhausted, unlock');
+ else throw Error('Commands: org, mandate, decide, discover, pick, routing, failover, attach, release, handoff-save, handoff-read, report-save, report-read, memory, work, projects, port,benchmark, route, launch, collect, verify, status, doctor, message, context, compress, settle, reconcile, rollover, exhausted, unlock');
  return result;
 }
 try {console.log(JSON.stringify(await main(),null,2));}

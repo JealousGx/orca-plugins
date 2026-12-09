@@ -1,9 +1,10 @@
-// Company HQ data: one read-only view of the company, gathered from Corp, Bot Brain, Orca's bot folders and plan usage.
+// Company HQ data: one read-only view of the company, gathered from the register, mandates, Bot Brain, Orca's bot folders and plan usage.
 // Nothing here writes: opening or refreshing HQ never changes budgets, orders or bots.
 import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import {homedir} from 'node:os';
 import {dirname, isAbsolute, join} from 'node:path';
-import {fileURLToPath, pathToFileURL} from 'node:url';
+import {fileURLToPath} from 'node:url';
+import {verifyMandate, isRevoked} from './mandates.mjs';
 import {Store} from './store.mjs';
 import {providersOf, usageProvidersOf} from './providers.mjs';
 import {readCapacity} from './capacity.mjs';
@@ -26,7 +27,6 @@ export function companyPaths(config, home = homedir()) {
   const corpConfig = c.corpConfig ?? join(home, '.config', 'orca-corp', 'corp.json');
   return {
     corpConfig,
-    corpDir: c.corpDir ?? join(ROOT, '..', 'orca-corp'),
     mandatesDir: c.mandatesDir ?? join(dirname(corpConfig), 'mandates'),
     botsDir: c.botsDir ?? join(home, '.orca', 'bots'),
     dataDir: c.dataDir ?? join(home, '.orca', 'bot-brain'),
@@ -43,10 +43,11 @@ export function readBots(botsDir) {
   });
 }
 
-export async function readMandates({mandatesDir, corpDir, publicKey, stateDir}) {
+// publicKey is the path to the owner's public key PEM.
+export async function readMandates({mandatesDir, publicKey, stateDir}) {
   if (!existsSync(mandatesDir)) return [];
-  let verify = null;
-  try { if (publicKey) verify = (await import(pathToFileURL(join(corpDir, 'src', 'order.mjs')).href)).verifyMandate; } catch {}
+  let keyPem = null;
+  try { if (publicKey) keyPem = readFileSync(publicKey, 'utf8'); } catch {}
   const names = readdirSync(mandatesDir);
   return names.filter(n => n.endsWith('.json') && !n.endsWith('.signed.json')).flatMap(n => {
     const draft = tryJson(join(mandatesDir, n));
@@ -55,10 +56,10 @@ export async function readMandates({mandatesDir, corpDir, publicKey, stateDir}) 
     let signature = 'unsigned';
     if (names.includes(signedName)) {
       const envelope = tryJson(join(mandatesDir, signedName));
-      if (!verify) signature = 'signed (not checked)';
-      else { try { verify(envelope, publicKey); signature = 'signed'; } catch { signature = 'invalid signature'; } }
+      if (!keyPem) signature = 'signed (not checked)';
+      else { try { verifyMandate(envelope, keyPem); signature = 'signed'; } catch { signature = 'invalid signature'; } }
     }
-    const revoked = stateDir ? existsSync(join(stateDir, '.mandate-revoked-' + draft.id + '.json')) : false;
+    const revoked = stateDir && keyPem ? isRevoked(stateDir, draft.id, keyPem) : false;
     return [{id: draft.id, manager: draft.manager, assignees: draft.assignees, allowedWork: draft.allowedWork,
       maxSubOrders: draft.maxSubOrders, issuedAt: draft.issuedAt, expiresAt: draft.expiresAt, signature, revoked}];
   });
@@ -96,7 +97,7 @@ export async function readCompany({configPath, run = orca, home = homedir(), usa
   const ledger = isAbsolute(config.statePath ?? '') ? new Store(config.statePath, config.limits, {providers: providersOf(config.registry)}).snapshot()
     : (warnings.push('Bot Brain statePath must be absolute'), {spent: 0, calls: 0, records: []});
   const [mandates, projects, decisions, plan] = await Promise.all([
-    attempt('Mandates', () => readMandates({mandatesDir: paths.mandatesDir, corpDir: paths.corpDir, publicKey: corp?.ownerPublicKey, stateDir: corp?.stateDir}), []),
+    attempt('Mandates', () => readMandates({mandatesDir: paths.mandatesDir, publicKey: corp?.ownerPublicKey, stateDir: corp?.stateDir}), []),
     attempt('Projects', async () => (await projectsCommand(['list'], {dataDir: paths.dataDir})).projects, []),
     attempt('Decisions', () => listDecisions({dataDir: paths.dataDir}), []),
     usage ? attempt('Plan usage', () => readUsage(config, run), null) : null,

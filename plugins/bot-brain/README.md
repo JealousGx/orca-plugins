@@ -98,7 +98,8 @@ Since SpaceFoon's original release:
 
 - **Any provider.** Routing, capacity, reserves and the ledger use every provider in the registry, not a fixed three, so a provider added to Orca works once it has registry rows.
 - **Discovery.** `discover` reads Orca's agent and model catalog, fills host model IDs, and adds switched-off rows for new providers. `routing … peer` lets a new model share a known model's work.
-- **Company HQ.** A control panel (and full-width editor) over Corp, Bot Brain and Orca: executives, what needs the owner, activity, plan usage, projects, mandates and orders.
+- **Company HQ.** A control panel (and full-width editor) over the register and mandates, Bot Brain and Orca: executives, what needs the owner, activity, plan usage, projects, mandates and orders.
+- **Personnel register and mandates, built in.** `org` and `mandate` commands enroll employees and keygen, sign, verify and revoke owner mandates. This is an independent implementation, written from a description of the file formats and compatible with existing register and mandate files; Orca Corp is no longer required. See [docs/ORG_AND_MANDATES.md](docs/ORG_AND_MANDATES.md).
 - **Decisions inbox.** `decide` keeps the questions bots have for the owner; the owner answers in HQ.
 - **Effort caps are optional.** The fixed rule that kept one model at low effort for automatic picks is now the optional `profile.effortCaps` setting. No cap is set by default.
 - **`projects seed` reads a file you name.** It takes one Markdown table (Project, optional Repo, Manager, Priority, State).
