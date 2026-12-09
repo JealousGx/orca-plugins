@@ -51,5 +51,9 @@
     {
       "kind": "settings:own"
     }
-  ]
+  ],
+  "cover": {
+    "path": "docs/cover.png",
+    "alt": "Company HQ dashboard: executive team, plan usage, activity and mandates"
+  }
 }
