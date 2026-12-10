@@ -19,8 +19,8 @@
       "releases": [
         {
           "version": "0.4.0",
-          "commit": "ce0c23a0bc0cfc97278440f6db319359103b433f",
-          "contentHash": "c2006049c302b031e1677249f526ce2159fb59ec70530b883e0ccae3d51232e9",
+          "commit": "89ee2a043efe2907766892549fd429786e993fd1",
+          "contentHash": "b4e37628a30bfb0b1918d80dd687f3dd5c2e8403f5d30eaae2cf4773c5ec5f31",
           "execution": "trusted-worker",
           "minimumOrca": "1.4.291",
           "name": "Company HQ",
