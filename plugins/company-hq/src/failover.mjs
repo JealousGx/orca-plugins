@@ -1,4 +1,4 @@
-import {route,isHostVerified} from './brain.mjs';
+import {route,isHostVerified,launchFlags} from './brain.mjs';
 import {recordExhausted} from './quota.mjs';
 
 export async function failover({failure,profile,registry,budget,store,now=Date.now()}){
@@ -14,5 +14,5 @@ export async function failover({failure,profile,registry,budget,store,now=Date.n
   if(selected.status!=='selected')throw Error('No failover model: '+(selected.reason??selected.status));
   const model=selected.model;
   store.update(s=>{(s.records??=[]).push({id:'provider-limit-'+failure.dispatchId,taskId:failure.taskId,dispatchId:failure.dispatchId,modelId:failure.model??'__unknown__',provider:failure.agent,kind:'provider_limit',reason:'provider_limit',status:'settled',outcome:{success:false,reason:'provider_limit'},at:new Date(now).toISOString(),resetsAt:failure.resetsAt});return true;});
-  return {status:'selected',provider:model.agent,model:model.modelId??model.id,modelId:model.id,resetsAt:failure.resetsAt,command:`orca orchestration worker-start --task ${failure.taskId} --retry-of ${failure.dispatchId} --agent ${model.agent} --model ${model.modelId??model.id}${profile.pin&&model.effort?' --effort '+model.effort:''}`};
+  return {status:'selected',provider:model.agent,model:model.modelId??model.id,modelId:model.id,resetsAt:failure.resetsAt,command:`orca orchestration worker-start --task ${failure.taskId} --retry-of ${failure.dispatchId} ${launchFlags(model,{effort:Boolean(profile.pin),modelId:model.modelId??model.id}).join(' ')}`};
 }

@@ -98,7 +98,7 @@ export function reconcile(registry,{agents,catalogs},{all=false}={}){
   const covered=new Set(next.filter(r=>typeof r.modelId==='string'&&r.modelId!==PLACEHOLDER).map(r=>key(r.agent,r.modelId,r.effort)));
   const configured=new Set(next.map(r=>r.agent));
   for(const row of next){
-    if(row.local===true)continue;
+    if(row.local===true||row.launchModel===false)continue; // that agent runs the model set in its own settings
     const cat=catalogs[row.agent];
     if(!cat?.models)continue;
     const placeholder=typeof row.modelId!=='string'||!row.modelId.trim()||row.modelId===PLACEHOLDER;
@@ -142,7 +142,7 @@ export function summarize(report,{written}){
     filled:report.filled.length,verified:report.verified.length,added:report.added.length,
     missing:report.missing.length,unmatched:report.unmatched.length,skipped:report.skipped.length,
     addedByProvider:byAgent(report.added),skippedByProvider:byAgent(report.skipped),
-    noModels:report.noModels.map(x=>`${x.agent}: ${x.reason}`),
+    noModels:report.noModels.map(x=>`${x.agent}: ${x.reason}. It can still be used with a registry row that sets "launchModel": false`),
     next:report.added.length?'New rows are switched off and in no routing list. Make one a peer of an existing model with: routing <config> peer <new-id> <existing-id>':null,
   };
 }

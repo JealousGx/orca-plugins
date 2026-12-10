@@ -1,5 +1,5 @@
 import {validEmployeeId,employeeCap,whenUnlocked} from './store.mjs';
-import {route,dispatchArgs,placementArgs,runArg,admitMessage,candidateIds,isHostVerified} from './brain.mjs';
+import {route,dispatchArgs,placementArgs,runArg,admitMessage,candidateIds,isHostVerified,launchFlags} from './brain.mjs';
 import {learningMeta,modelIdentity,windowDrain} from './learning.mjs';
 import {decide} from './jev.mjs';
 import {noteQuotaError} from './quota.mjs';
@@ -104,20 +104,27 @@ export async function launch({task,profile,registry,store,live=false,jev=null,ru
     const rawDispatch=receiptDispatchIds(result)[0];
     const dispatchId=typeof rawDispatch==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(rawDispatch)?rawDispatch:undefined;
     // Orca 1.4.280 reports the effective launch under worker.startOptions; confirm with worker-show if absent.
-    let effective=result.launch?.effective??result.worker?.startOptions?.launch?.effective;
-    if(!effective&&dispatchId)effective=await shownLaunch(runner,dispatchId);
-    if(!effective||effective.model!==model.modelId||(model.effort&&effective.effort!==model.effort)||typeof dispatchId!=='string') {
+    // A launchModel:false agent sets its own model: Orca cannot report one, so only the agent and dispatch are checked.
+    const own=model.launchModel===false;
+    let effective=result.launch?.effective??result.worker?.startOptions?.launch?.effective,shown;
+    if(own&&dispatchId)shown=await shownWorker(runner,dispatchId);
+    else if(!effective&&dispatchId)effective=await shownLaunch(runner,dispatchId);
+    if(own?wrongAgent(model,result,shown)||typeof dispatchId!=='string':!effective||effective.model!==model.modelId||(model.effort&&effective.effort!==model.effort)||typeof dispatchId!=='string') {
       store.mark(id,'unknown',typeof dispatchId==='string'?dispatchId:null);
       return {status:'unknown',id,employeeId,reason:'Unverified launch receipt; inspect Orca before retry'};
     }
     store.mark(id,'dispatched',dispatchId);
-    return {status:'dispatched',id,dispatchId,modelId:model.id,employeeId};
+    return {status:'dispatched',id,dispatchId,modelId:model.id,employeeId,...(own&&{modelUnconfirmed:true})};
   } catch(e) {
     store.mark(id,'unknown');
     await noteQuotaError(store,model.agent,[e?.message,e?.stdout,e?.stderr].join('\n'),'launch of '+model.id);
     return {status:'unknown',id,employeeId,reason:'Launch outcome uncertain; inspect Orca before retry'};
   }
 }
+// Agents Orca names for a worker, wherever its receipt or worker-show puts one. Orca documents no agent
+// field, so every plausible place is read and only those present are compared.
+const agentsShown=x=>[x?.worker?.startOptions?.agent,x?.worker?.startOptions?.launch?.agent,x?.worker?.agent,x?.launch?.effective?.agent,x?.worker?.startOptions?.launch?.effective?.agent].filter(a=>typeof a==='string');
+const wrongAgent=(model,...shown)=>shown.flatMap(agentsShown).some(a=>a!==model.agent);
 // `pick`: choose a model for a worker the caller starts itself, and reserve its ledger entry.
 // The entry stays unverified (and teaches nothing) until it is attached, settled and verified.
 export async function pickStart({task,profile,registry,store,rateLimits,record=true,repo,owner,corpAdmission}){
@@ -129,6 +136,7 @@ export async function pickStart({task,profile,registry,store,rateLimits,record=t
   const selected=plan(task,profile,verified,state,store.limits);
   if(selected.status!=='selected'||!record)return selected;
   const model=selected.model,id=randomUUID();
+  launchFlags(model);
   await whenUnlocked(()=>store.reserve({
     // The Orca task does not exist yet; attach replaces this placeholder.
     id,taskId:'pick_'+id,modelId:model.id,micros:model.costMicros,quota:registry.find(m=>m.id===model.id).quota,
@@ -208,8 +216,10 @@ export async function attachPick({store,registry,id,dispatchId,startReceipt,runn
   const expectedTask=startReceipt?.result?.taskId??startReceipt?.result?.dispatch?.taskId;
   if(expectedTask!==undefined&&dispatch.taskId!==expectedTask)throw Error('Orca dispatch task does not match the start receipt');
   if(!model)throw Error('The picked model is not in the registry; restore it before attaching');
-  if(!effective||effective.model!==model.modelId)throw Error('Orca does not show the picked model for this dispatch');
-  const ran=effortRan(registry,model,effective,dispatchId);
+  const own=model.launchModel===false;
+  if(own){if(wrongAgent(model,shown))throw Error(`Orca shows a different agent than the picked ${model.agent} for this dispatch`);}
+  else if(!effective||effective.model!==model.modelId)throw Error('Orca does not show the picked model for this dispatch');
+  const ran=own?undefined:effortRan(registry,model,effective,dispatchId);
   // Guard against attaching an earlier worker; a minute of slack covers clock rounding.
   if(!(orcaTime(dispatch.dispatchedAt??dispatch.createdAt)>=Date.parse(r.at)-60000))throw Error('Dispatch started before this pick');
   const repo=r.pickFunction==='coding'?attachedRepository(shown,startReceipt):undefined;
@@ -219,18 +229,24 @@ export async function attachPick({store,registry,id,dispatchId,startReceipt,runn
     ran:ran&&{id:ran.id,micros:ran.costMicros,quota:ran.quota,identity:modelIdentity(ran),note}}));
   // A note saved before the worker started now runs under this dispatch.
   await linkHandoff({store,pickId:id});
-  return attached;
+  return own?{...attached,modelUnconfirmed:true}:attached;
 }
 // Effective launch settings as Orca records them for a dispatch, or undefined.
-export async function shownLaunch(runner,dispatchId){
-  try{const shown=await runner(['orchestration','worker-show','--environment','local','--dispatch',dispatchId,'--json','--full']);return (shown.result??shown).worker?.startOptions?.launch?.effective;}
+export async function shownLaunch(runner,dispatchId){return (await shownWorker(runner,dispatchId))?.worker?.startOptions?.launch?.effective;}
+// What Orca shows for a dispatch, or undefined when it cannot be read.
+export async function shownWorker(runner,dispatchId){
+  try{const shown=await runner(['orchestration','worker-show','--environment','local','--dispatch',dispatchId,'--json','--full']);return shown.result??shown;}
   catch{return undefined;}
 }
 // Operator reconciliation of an 'unknown' launch: only when Orca shows the expected model and effort.
 export async function reconcileLaunch({store,registry,id,runner=orca}){
   const r=store.snapshot().records.find(x=>x.id===id);
   if(!r||r.status!=='unknown'||typeof r.dispatchId!=='string')throw Error('Only an unknown launch with a dispatch ID can be reconciled');
-  const model=registry.find(m=>m.id===r.modelId),effective=await shownLaunch(runner,r.dispatchId);
+  const model=registry.find(m=>m.id===r.modelId),shown=await shownWorker(runner,r.dispatchId),effective=shown?.worker?.startOptions?.launch?.effective;
+  if(model?.launchModel===false){
+    if(!shown||wrongAgent(model,shown))return {status:'unknown',id,reason:'Orca does not show the expected agent; inspect manually',effective:effective??null};
+    return {status:'dispatched',...store.confirmDispatch(id,r.dispatchId),modelUnconfirmed:true};
+  }
   if(!model||!effective||effective.model!==model.modelId||(model.effort&&effective.effort!==model.effort))return {status:'unknown',id,reason:'Orca does not show the expected model and effort; inspect manually',effective:effective??null};
   return {status:'dispatched',...store.confirmDispatch(id,r.dispatchId)};
 }

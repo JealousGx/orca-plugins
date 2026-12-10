@@ -253,11 +253,22 @@ export function runArg(runId) {
   return runId;
 }
 
+// The agent, model and effort flags of a worker-start. A row with `launchModel: false` names an agent that runs
+// the model set in its own settings (modelId records which), so it passes only --agent. `effort: false` leaves
+// the effort out for a caller that states it only in some cases; `modelId` overrides the ID passed.
+export function launchFlags(model, {effort = true, modelId = model.modelId} = {}) {
+  if (model.launchModel !== undefined && typeof model.launchModel !== 'boolean') throw new Error(`Row ${model.id}: launchModel must be true or false`);
+  if (model.launchModel === false) {
+    if (model.effort) throw new Error(`Row ${model.id}: launchModel false cannot set an effort, since Orca cannot pass one to an agent that picks its own model`);
+    return ['--agent',model.agent];
+  }
+  return ['--agent',model.agent,'--model',modelId,...(effort && model.effort ? ['--effort',model.effort] : [])];
+}
+
 // Dry-run only; no subprocess or network calls.
 export function dispatchArgs(taskId, model, placement, runId) {
   if (!taskId || !model.agent || !model.modelId) throw new Error('Missing task or host-verified model ID');
-  const args = ['orchestration','worker-start','--environment','local','--task',taskId,...placementArgs(placement),'--agent',model.agent,'--model',model.modelId];
-  if (model.effort) args.push('--effort',model.effort);
+  const args = ['orchestration','worker-start','--environment','local','--task',taskId,...placementArgs(placement),...launchFlags(model)];
   if (runId !== undefined) args.push('--run',runArg(runId));
   return [...args,'--json'];
 }

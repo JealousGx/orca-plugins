@@ -18,6 +18,7 @@ import {readCatalog,reconcile,summarize} from './discover.mjs';
 import {withAntigravityUsage,recordExhausted,quotaStatus,quotaError} from './quota.mjs';
 import {localModelStatus,applyLocalAvailability} from './local.mjs';
 import {failover} from './failover.mjs';
+import {launchFlags} from './brain.mjs';
 import {assertPickNames} from './brain.mjs';
 import {pinFor} from './pins.mjs';
 import {routingView,usageView,applyRoutingChange,writeConfig,parseRoutingArgs} from './routing.mjs';
@@ -241,7 +242,7 @@ async function main() {
      if(picked.status!=='selected')throw Error('No model: '+(picked.reason??picked.status));
      const m=picked.model;
      // stdout carries only the flags, so callers can substitute it into worker-start unchanged.
-     console.log(`--agent ${m.agent} --model ${m.modelId}${m.effort?' --effort '+m.effort:''}`);
+     console.log(launchFlags(m).join(' '));
      if(picked.reservationId)console.error(`Pick ${picked.reservationId} reserved. Save the worker-start --json receipt, then run: node src/cli.mjs attach ${configPath} ${picked.reservationId} --receipt <start.json> (or release ${configPath} ${picked.reservationId} if no worker started)`);
      process.exit(0);
    }

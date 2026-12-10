@@ -122,6 +122,20 @@ node src/cli.mjs routing config/runtime.local.json model grok-4.7-high on
 
 `peer` adds the new model next to its partner in every function list and peer group, and copies the partner's capabilities, strength and context size if the new row has none. Orca may list an Antigravity model with separate efforts where `agy models` prints effort-suffixed IDs. Discovery writes Orca's form, so confirm the first live launch of such a model.
 
+### Agents that choose their own model
+
+Some agents cannot take a model at launch: `orca agent models --agent <id>` answers `capability_unsupported`, and `worker-start` says they launch with the model from their own config. Give such an agent a row with `launchModel: false`:
+
+```json
+{"id":"ownmodel-default","agent":"ownmodel","modelId":"the-model-set-in-the-agent","launchModel":false,"hostVerified":true,"available":true,"quota":50,"costMicros":0,"capabilities":["coding"],"strength":1,"contextTokens":8000}
+```
+
+- Set the model in the agent itself first. `modelId` only records which one you set; Bot Brain trusts it and cannot verify it, because Orca cannot report it.
+- If you change the model in the agent, update the row's `modelId` (and cost and strength) to match, or routing and learning will credit the wrong model.
+- `pick`, `launch` and failover pass only `--agent`, never `--model` or `--effort`. A row with `launchModel: false` must not set an `effort`; a non-boolean `launchModel` is an error.
+- Launch, `attach` and `reconcile` still check the dispatch, the task and the pick time, and refuse a worker Orca shows under a different agent. They skip the model and effort check, and their result carries `modelUnconfirmed: true`.
+- `discover` leaves these rows unchanged and does not report them missing.
+
 ## Local model detection
 
 With `profile.localDetection: true`, `route` and `launch` ask the Ollama already running at `http://127.0.0.1:11434` for its models (`GET /api/tags`, 2 second timeout). Registry entries with `local: true` are available only when Ollama answers and the entry's `modelId` exactly matches a listed name, such as `gemma4-32k:12b`; otherwise they are unavailable. This overrides the entry's configured `available` value in both directions, so turn detection off to disable a listed model by hand. `hostVerified` is not changed: live dispatch still requires it. `doctor` always reports the result under `local`. Nothing is started or pulled, and only loopback endpoints are accepted.
