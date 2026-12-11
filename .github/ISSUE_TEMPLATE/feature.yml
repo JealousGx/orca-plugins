@@ -1,0 +1,29 @@
+name: Feature request
+description: Suggest an improvement to a plugin.
+labels: [enhancement]
+body:
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin
+      description: Folder name under plugins/, for example company-hq.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is hard or missing today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
+  - type: textarea
+    id: permissions
+    attributes:
+      label: New permissions
+      description: Does this need any new permission, command or file access? If so, say what and why.

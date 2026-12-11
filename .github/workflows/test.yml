@@ -1,0 +1,43 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      # No plugin has npm dependencies yet, so no npm install step is needed.
+      # Add one per plugin if that changes.
+      - name: Run every plugin's tests
+        run: |
+          failed=0
+          for dir in plugins/*/; do
+            [ -f "$dir/package.json" ] || continue
+            echo "::group::Testing ${dir%/}"
+            if ! (cd "$dir" && npm test); then
+              echo "::error::Tests failed in ${dir%/}"
+              failed=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$failed"
