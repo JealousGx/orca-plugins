@@ -106,6 +106,7 @@ Since SpaceFoon's original release:
 - **Company HQ.** A control panel (and full-width editor) over the register and mandates, Bot Brain and Orca: executives, what needs the owner, activity, plan usage, projects, mandates and orders.
 - **Personnel register and mandates, built in.** `org` and `mandate` commands enroll employees and keygen, sign, verify and revoke owner mandates. This is an independent implementation, written from a description of the file formats and compatible with existing register and mandate files; Orca Corp is no longer required. See [docs/ORG_AND_MANDATES.md](docs/ORG_AND_MANDATES.md).
 - **Decisions inbox.** `decide` keeps the questions bots have for the owner; the owner answers in HQ.
+- **Per-model starting scores.** A registry row can set `prior` per function (for example from public benchmarks); your own verified results outweigh it after a few runs. See [docs/RUNTIME.md](docs/RUNTIME.md).
 - **Effort caps are optional.** The fixed rule that kept one model at low effort for automatic picks is now the optional `profile.effortCaps` setting. No cap is set by default.
 - **`projects seed` reads a file you name.** It takes one Markdown table (Project, optional Repo, Manager, Priority, State).
 - **Benchmarks take your tasks file.** `benchmark` needs `--tasks <file>`; see `benchmarks/tasks.example.json`.

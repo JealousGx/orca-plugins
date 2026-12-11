@@ -4,7 +4,7 @@ import {hostname} from 'node:os';
 import {Store,whenUnlocked} from './store.mjs';
 import {launch,pickStart,attachPick,effectiveEmployee,collect,verifyOutcome,broker,orca,reconcileLaunch,prSettleMs} from './runtime.mjs';
 import {benchmarkCommand} from './benchmark.mjs';
-import {observations} from './learning.mjs';
+import {observations,validatePriors} from './learning.mjs';
 import {contextPacket,compressContext} from './context.mjs';
 import {readHandoff,saveHandoff} from './handoffs.mjs';
 import {memoryCommand} from './memory.mjs';
@@ -126,6 +126,7 @@ async function main() {
  if(command==='port') return portCommand(args);
  const config=read(configPath);
  validateCorpAdmission(config.corpAdmission);
+ validatePriors(config.registry,config.profile);
  // discover <config> [--all] [--write]: fill and add registry rows from Orca's agent and model catalog.
  if(command==='discover'){
    const opts=[inputPath,...flags].filter(a=>a!==undefined);

@@ -76,6 +76,20 @@ export function estimateQuotaFraction(task,profile,identity,state={},window='ses
 }
 const unit=(x,scale)=>x/(x+scale);
 const configNumber=(value,otherwise,min,max)=>Number.isFinite(value)&&value>=min&&value<=max?value:otherwise;
+// Optional registry row field `prior`: {function: starting score strictly between 0 and 1}. Invalid entries are ignored here; validatePriors refuses them in the config.
+const priorOf=(model,fn)=>{const v=model.prior?.[fn];return Number.isFinite(v)&&v>0&&v<1?v:undefined;};
+export function validatePriors(registry,profile){
+  const known=new Set([...(profile?.allowedFunctions??[]),...Object.keys(profile?.functions??{}),...Object.keys(profile?.workloads??{})]);
+  for(const [i,m] of (Array.isArray(registry)?registry:[]).entries()){
+    if(m?.prior===undefined)continue;
+    const row=`registry row "${m.id??i}"`,p=m.prior;
+    if(!p||typeof p!=='object'||Array.isArray(p))throw Error(`${row}: prior must be an object mapping function name to a number between 0 and 1`);
+    for(const [fn,v] of Object.entries(p)){
+      if(!known.has(fn))throw Error(`${row}: prior names unknown function "${fn}". Valid functions: ${[...known].join(', ')}`);
+      if(!Number.isFinite(v)||v<=0||v>=1)throw Error(`${row}: prior for "${fn}" must be a number strictly between 0 and 1`);
+    }
+  }
+}
 export function rankModels(task,profile,eligible,state={},tiers=null){
   const cfg=profile.learning??{},classKey=taskClass(task,profile),verified=observations(state);
   const preferable=providersOf(eligible);
@@ -103,7 +117,7 @@ export function rankModels(task,profile,eligible,state={},tiers=null){
     const weightedSum=metric=>exact.reduce((sum,r)=>sum+metric(r),0)+poolWeight*pooled.reduce((sum,r)=>sum+metric(r),0);
     const wins=weightedSum(r=>Number(r.outcome.success));
     const tier=tierOf(model,i);
-    const success=(wins+priorN*Math.max(0,priorSuccess-priorOrder*tier/maxTier))/(n+priorN);
+    const success=(wins+priorN*Math.max(0,(priorOf(model,task.function)??priorSuccess)-priorOrder*tier/maxTier))/(n+priorN);
     // Failures are included in cost/time; estimates are not substituted for observations.
     const cost=(weightedSum(r=>unit(r.actualMicros,costScale))+priorN*.5)/(n+priorN);
     const time=(weightedSum(r=>unit(r.outcome.durationMs,timeScale))+priorN*.5)/(n+priorN);
@@ -132,5 +146,5 @@ export function rankModels(task,profile,eligible,state={},tiers=null){
   const explore=cfg.explorationEnabled===true&&task.allowExploration===true&&task.risk==='low'&&Number.isInteger(every)&&every>=2&&!priorTask&&pool.length>1&&(attempts+1)%every===0;
   const picked=explore?[...pool].sort((a,b)=>a.n-b.n||a.index-b.index)[0]:pool[0];
   const learned=exactRows.length>0||ranked.some(r=>r.pooledSamples>0);
-  return {model:picked.model,reason:explore?'controlled exploration':learned?'learned performance':'cold-start preference',ranking:ranked.map(({model,identity,index,tier,group,failed,...stats})=>({id:model.id,failedOnTask:failed,...stats}))};
+  return {model:picked.model,reason:explore?'controlled exploration':learned?'learned performance':priorOf(picked.model,task.function)!==undefined?'starting score':'cold-start preference',ranking:ranked.map(({model,identity,index,tier,group,failed,...stats})=>({id:model.id,failedOnTask:failed,...stats}))};
 }

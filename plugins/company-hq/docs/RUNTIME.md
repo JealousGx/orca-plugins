@@ -66,6 +66,16 @@ Premium models (`premium: true`) need an operator-enabled registry entry and eit
 
 A cap applies to every registry entry whose `id` or host `modelId` contains the name (case-insensitive). Such an entry is picked automatically only at the capped effort or lower. The order is low, medium, high, xhigh, max. An entry that states no effort counts as above the cap. A capped entry above its cap is skipped even when it is enabled and listed in a tier. The cap is enforced in `route`, `launch` and `pick`, not by the tier lists, so keep entries you want used at or below the cap. The owner's own choice for a kind of work (`routing <config> set ...`, stored in `profile.choices`) outranks a cap. Bot pins do not: a pinned entry above its cap is refused. Benchmarks respect `effortCaps` too.
 
+### Starting scores (`prior`)
+
+A registry row may carry `prior`, a map from function name to a starting success score strictly between 0 and 1:
+
+```json
+"prior": {"coding": 0.78, "planning": 0.85}
+```
+
+With no verified results, models would otherwise all start at `learning.priorSuccess` (default 0.70). A row with a prior for the task's function uses that number instead, so the models can start in different places. `learning.priorSamples` is unchanged: the prior counts as that many samples, so a few verified results outweigh it. A model with no prior for the function behaves as before. The numbers are the operator's own, for example taken from public benchmarks; this runtime does not supply or check them against anything. A bad `prior` (not an object, a function the config does not know, or a number outside 0 to 1) is refused with the row's `id` whenever `cli.mjs` loads the config, which includes `doctor`. When a pick rests only on the picked model's own prior its recorded reason is `starting score` rather than `cold-start preference`. Provider groups (local first, preferred provider, opencode last) still sort before score, so a prior reorders models only within a group.
+
 Gemini 4 Hydrogen and Neon are registered through the documented Antigravity agent harness with all four effort aliases. They are disabled in the example until the operator verifies the installed host IDs/efforts and enables selected entries. Orca's own quota display supports Antigravity model-group pools; this runtime does not yet read them.
 
 Live routing filters out unverified entries and placeholder host IDs before selecting a model, so verified cross-provider fallbacks are considered. Dry runs can still show hypothetical configured aliases. Employee call caps are checked during planning as well as reservation. `agy models` lists Antigravity model slugs; check the installed Orca orchestration skill for supported effort values. `route` and `launch` read live plan usage from `orca account list --json` and include the headroom used in their output (`capacity`).

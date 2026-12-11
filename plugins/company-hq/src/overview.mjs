@@ -4,6 +4,7 @@ import {cashLeft} from './cash.mjs'
 
 const REASONS = {
   'cold-start preference': 'No track record yet, so it took the first model on the list.',
+  'starting score': 'No track record yet, so it took the model with the best starting score set for this kind of work.',
   'learned performance': 'It took the model with the best record on this kind of job.',
   'controlled exploration': 'It tried a different model on purpose, to learn.',
   benchmark: 'A test run, not real work.'
